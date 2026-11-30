@@ -16,6 +16,7 @@ import { toast } from "sonner";
 import { errorModification } from "@/lib/errors/errorModification";
 import { getOfferStatusBadge } from "@/components/utils/getOfferStatusBadge";
 import { priceFormatter } from "@/components/shared/utils/priceFormatter";
+import { canWithdrawOffer } from "@/utils/canWithdrawOffer";
 
 export default function OfferList({
   data,
@@ -45,22 +46,21 @@ export default function OfferList({
 
   const offers = data?.data || [];
 
-  const handleStatusAction = (status: string, id: string) => {
-    switch (status) {
-      case "pending":
-        return (
-          <Button
-            onClick={() => {
-              setWithdrawId(id);
-              setOpenWithdrawModel(true);
-            }}
-            variant={"outline"}
-            className="cursor-pointer border border-gray-400 rounded-md px-4"
-          >
-            Withdraw
-          </Button>
-        );
-    }
+  // The buyer's offer, or their counter, while the seller hasn't responded.
+  const handleStatusAction = (offer: IOffer) => {
+    if (!canWithdrawOffer(offer, "buyer")) return null;
+    return (
+      <Button
+        onClick={() => {
+          setWithdrawId(offer._id);
+          setOpenWithdrawModel(true);
+        }}
+        variant={"outline"}
+        className="cursor-pointer border border-gray-400 rounded-md px-4"
+      >
+        Withdraw
+      </Button>
+    );
   };
 
   const handleWithdrawOffer = async () => {
@@ -135,7 +135,7 @@ export default function OfferList({
             {/* Status and Actions */}
             <div className="flex flex-col  items-end gap-3">
               <div className="flex gap-2">
-                {handleStatusAction(offer.status, offer._id)}
+                {handleStatusAction(offer)}
 
                 <Link href={`/review-sent-offer?offer=${offer._id}`}>
                   <Button

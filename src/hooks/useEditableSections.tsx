@@ -61,6 +61,7 @@ export function useEditableSections({
           setValue(field, snapshot[field] as never, { shouldValidate: false, shouldDirty: false });
         });
       }
+      delete snapshots.current[section];
       setEditing((prev) => ({ ...prev, [section]: false }));
     },
     [setValue]
@@ -68,6 +69,9 @@ export function useEditableSections({
 
   /** Keep current field values and leave edit mode (unlike cancelEdit). */
   const finishEdit = useCallback((section: SectionKey) => {
+    // The snapshot belongs to this edit pass only; a later revealEdit must not
+    // restore values from before the edits the user just kept.
+    delete snapshots.current[section];
     setEditing((prev) => ({ ...prev, [section]: false }));
   }, []);
 

@@ -9,6 +9,7 @@ import { ConsolidatedSentOfferCard } from "./ConsolidatedSentOfferCard";
 import { IPropertyResponse, IUser } from "@/types";
 import OfferPropertyCard from "@/components/shared/card/offer-property-card";
 import { OffersSentActionBar } from "./OffersSentActionBar";
+import { formatListingAddress } from "@/utils/messageLink";
 
 interface OffersReceivedProps {
   offerId: string;
@@ -29,6 +30,7 @@ interface OffersReceivedProps {
   isBuyerAddedAuthorizedSigner?: boolean;
   onAcceptOffer?: () => void;
   onReject?: () => void;
+  onWithdraw?: () => void;
   isSubmitting?: boolean;
 }
 
@@ -49,6 +51,7 @@ export function OffersSent({
   isBuyerAddedAuthorizedSigner,
   onAcceptOffer,
   onReject,
+  onWithdraw,
   isSubmitting,
 }: OffersReceivedProps) {
   return (
@@ -84,6 +87,8 @@ export function OffersSent({
         lastActionBy={lastActionBy}
         status={status}
         isBuyerAddedAuthorizedSigner={isBuyerAddedAuthorizedSigner}
+        onWithdraw={onWithdraw}
+        property={{ _id: property?._id, address: formatListingAddress(property) }}
       />
     </div>
   );

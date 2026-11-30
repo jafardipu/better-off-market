@@ -83,21 +83,36 @@ Response types are `IApiResponse<T>` (`{ data, meta }`, for paginated lists) and
   - `/sign-agreement-contact` and `/agreement/[offerId]` return 404, with the old page kept in comments.
   - Accepting an offer:
     - The seller gets `MarkUnderContractDialog`, opened with `offerId`. It holds the contract details plus a required "how did the buyer first contact you" question and a certification checkbox.
+    - On the offer page, the dialog's `prefill` fills buyer name, closing date and title company from the offer; the seller can edit them. A closing date already in the past is left blank, because the field doesn't allow past dates. The dialog is keyed by `history.length`, so a new round refreshes the prefill. My Listings opens it without prefill.
     - The buyer gets `AgreementReachedDialog`.
     - The backend sends the notifications. A seller arriving from one lands on `/user/offers-received/<id>?contractDetails=1`, which auto-opens the dialog.
+- **One open offer per listing.** `useOpenOfferOnProperty` (`GET /offers/my-offers?property=<id>`) finds the buyer's pending, countered or accepted offer.
+  - The listing's "Submit an offer" button and the `/submit-offer` page both show `ExistingOfferDialog` instead of the form. It offers View my offer, and Withdraw when the API allows it.
+- **Withdraw** (`canWithdrawOffer` in `src/utils/canWithdrawOffer.ts`): the offer is pending or countered, and the party made the latest move.
+  - The buyer withdraws on My Offers; the seller withdraws their counter on Offers Received (`offered-card.tsx`). Both offer detail pages also show Withdraw in their action bar (the container passes `onWithdraw` only when allowed).
+  - Withdrawing sets the whole offer to `withdrawn`, and the API notifies the other party. The API allows `pending` and `countered`.
+  - The API also rejects a second open offer on submit.
 - **Offer detail pages** (seller `/user/offers-received/[offer-id]`, buyer `/review-sent-offer`):
   - The top row has one clickable card per negotiation round, built by `getOfferRounds` (from `history`; the latest round uses `currentTerms`). The latest round is selected by default.
   - The details below show the selected round. Each term that changed from the round before shows the old value struck through.
   - Both pages render the terms with the shared `OfferTermsSections`. `SummaryField` and `ContingencyItem` take an optional `previousValue`.
+- **Counter-offer editor** (`/send-counter-offer`):
+  - Each section's read-only view must show every field its edit form has; the client checks this.
+  - A section in edit mode has a "Done" button, which keeps the edits, and a "Discard changes" link, which restores the values from before that edit. The section's snapshot is cleared when the edit ends. It used to be a red "✕ Cancel", which looks like close but silently reverted the price.
+  - `EditableCurrencyField` stores a number (or "" while empty), not the typed text.
+  - Notes (`NoteEditable`): the other party's note is read-only, and the counter-offering party writes their own in an always-open box below it. When the seller counters, they read the "Note to Seller" and write a "Note to Buyer"; when the buyer counters, the reverse.
+- **Listing address on a message:** build every buyer→seller **Message Seller** link with `messageHref(userId, { _id, address })` from `src/utils/messageLink.ts`. That covers the listing page, the buyer's offer page and the negotiation story. The `?property=&address=` params make the next message carry `propertyInfo`; the params are cleared after that send, so later messages in the thread stay plain. `PropertyReference` shows the address only, as a subtle line with a pin icon, at the top of the bubble.
 - **Chat runs over socket.io, not REST.**
   - Read request replies from the emit's ack callback, using `socket.timeout(...)`, and show a retry state on timeout; see `message/_components/chatSocket.ts`.
   - The backend sends pushed events such as `chat_list` and `message` to one stored socket per user, so they can miss a tab. Don't rely on them alone for request/response.
+  - Sending: the message shows at once with a `tmp_` id. The `send_message` ack returns the saved message, which replaces exactly that entry; on timeout or error the bubble shows "Not sent. Retry". The `new-message::<chatId>` echo is matched by `_id` or by content (`addIncoming`), never by order. Order matching let one message's echo overwrite another's bubble, and the echo never arrives for a new chat's first message.
 
 ### Forms and styling
 - **Forms** use react-hook-form with zod v4 schemas (in `src/lib/validations/`) and shadcn `Form` components.
   - The property listing form is split into section components under `user/my-listings/property-listing/_components/sections`, with field rules in `config/property-type.config.ts`.
   - The counter-offer editor tracks which sections the user has changed with the `useEditableSections` hook.
   - Money and day fields in the offer forms accept whole numbers only. They use `type="text" inputMode="numeric"` with `blockNonDigitKeys` and `toWholeNumberText` from `src/utils/wholeNumberInput.ts`; submit-offer's `CurrencyFormField` has its own copy of the same logic.
+  - Agent commission is free text: a dollar amount or a percentage. The schema accepts "$5,000", "5,000" or "3 %" and stores "5000" or "3%" (`normalizeCommission`). Display it with `formatCommission` from `src/utils/formatCommission.ts` ("$5,000" / "3%").
 - **Tailwind v4 is configured in CSS**; there is no `tailwind.config`. Brand colors (`primary-color`, `primary-gray` and others) are defined in `@theme` in `src/app/globals.css`.
 - shadcn uses the `radix-nova` style, and class names are merged with `cn` from `@/lib/utils`.
 - The path alias `@/*` maps to `src/*`.

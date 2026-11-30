@@ -60,7 +60,7 @@ export function ConsolidatedOfferCard({
 
         {data.notesToSeller ? (
           <OfferSubSection
-            title="Notes to Seller"
+            title="Note to Seller"
             icon={<MessageSquareText color="#00214C" size={18} />}
           >
             <p className="rounded-lg bg-[#F2F4F6] text-[#594139] p-3  italic leading-relaxed">
@@ -71,7 +71,7 @@ export function ConsolidatedOfferCard({
 
         {data.notesToBuyer ? (
           <OfferSubSection
-            title="Notes to Buyer"
+            title="Note to Buyer"
             icon={<MessageSquareText color="#00214C" size={18} />}
           >
             <p className="rounded-lg bg-[#F2F4F6] text-[#594139] p-3  italic leading-relaxed">

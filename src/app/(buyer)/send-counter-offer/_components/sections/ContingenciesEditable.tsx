@@ -56,14 +56,12 @@ export function ContingenciesEditable({
               values.inspectionContingency ?? "yes",
             )}
           />
-          {/* <ContingencyItem
+          {/* Appraisal has no days field, so it reads "Yes" or "Waived". */}
+          <ContingencyItem
             icon={<BadgeCheck size={16} />}
             label="Appraisal"
-            value={formatDays(
-              values.appraisalDays,
-              values.appraisalContingency ?? "yes",
-            )}
-          /> */}
+            value={formatDays(undefined, values.appraisalContingency ?? "yes")}
+          />
         </div>
       }
       editContent={

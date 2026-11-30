@@ -32,6 +32,7 @@ interface OffersReceivedProps {
   onSubmitContractDetails?: () => void;
   onAcceptOffer?: () => void;
   onReject?: () => void;
+  onWithdraw?: () => void;
   isSubmitting?: boolean;
 }
 
@@ -55,6 +56,7 @@ export function OffersReceived({
   onSubmitContractDetails,
   onAcceptOffer,
   onReject,
+  onWithdraw,
   isSubmitting,
 }: OffersReceivedProps) {
   return (
@@ -93,6 +95,7 @@ export function OffersReceived({
         isSellerAddedAuthorizedSigner={isSellerAddedAuthorizedSigner}
         isContractDetailsSubmitted={isContractDetailsSubmitted}
         onSubmitContractDetails={onSubmitContractDetails}
+        onWithdraw={onWithdraw}
       />
     </div>
   );

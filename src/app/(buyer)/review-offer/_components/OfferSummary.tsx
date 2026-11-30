@@ -12,8 +12,8 @@ import {
 } from "lucide-react";
 import { SummaryCard } from "./SummaryCard";
 import { SummaryField } from "./SummaryField";
+import { formatCommission } from "@/utils/formatCommission";
 import { ContingencyItem } from "./ContingencyItem";
-import { Pill } from "./Pill";
 import {
   DocIcon,
   DollarIcon,
@@ -37,9 +37,10 @@ export interface OfferSummaryData {
 
   agent?: { name: string; commission: string };
 
+  /** Shown as the buyer typed it, not split into pills. */
   personalProperty: {
-    included: string[];
-    itemsToRemove?: string[];
+    included: string;
+    itemsToRemove?: string;
   };
 
   closingTerms: {
@@ -153,7 +154,7 @@ export function OfferSummary({ data, sidebarFooter }: OfferSummaryProps) {
               />
               <SummaryField
                 label="Commission"
-                value={data?.agent?.commission || ""}
+                value={formatCommission(data?.agent?.commission)}
               />
             </div>
           </SummaryCard>
@@ -165,39 +166,18 @@ export function OfferSummary({ data, sidebarFooter }: OfferSummaryProps) {
               <p className="text-xs font-semibold uppercase tracking-wide text-[#594139]">
                 Included items
               </p>
-              <div className="mt-2 flex flex-wrap gap-1.5">
-                {data?.personalProperty?.included?.length > 0 ? (
-                  data?.personalProperty?.included?.map((item) => (
-                    <Pill key={item}>{item}</Pill>
-                  ))
-                ) : (
-                  <span className="text-sm text-muted-foreground">
-                    None specified
-                  </span>
-                )}
-              </div>
+              <p className="mt-1 whitespace-pre-wrap text-sm text-primary-black md:text-lg">
+                {data.personalProperty.included?.trim() || "None specified"}
+              </p>
             </div>
-            {data.personalProperty.itemsToRemove ? (
-              <div>
-                <p className="text-xs font-semibold uppercase tracking-wide text-[#594139]">
-                  Items to be removed
-                </p>
-                <div className="mt-2 flex flex-wrap gap-1.5">
-                  {data?.personalProperty?.itemsToRemove.length > 0 ? (
-                    data.personalProperty.itemsToRemove?.map((item) => (
-                      <Pill key={item}>{item}</Pill>
-                    ))
-                  ) : (
-                    <span className="text-sm text-muted-foreground">
-                      None specified
-                    </span>
-                  )}
-                </div>
-                {/* <p className="mt-1 text-sm italic text-primary-black">
-                  &ldquo;{data.personalProperty.itemsToRemove}&rdquo;
-                </p> */}
-              </div>
-            ) : null}
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-wide text-[#594139]">
+                Items to be removed
+              </p>
+              <p className="mt-1 whitespace-pre-wrap text-sm text-primary-black md:text-lg">
+                {data.personalProperty.itemsToRemove?.trim() || "None specified"}
+              </p>
+            </div>
           </div>
         </SummaryCard>
 

@@ -141,11 +141,6 @@ export function formatClosingCosts(
   return "Buyer does NOT request seller contribution";
 }
 
-export function formatCommission(commission?: string, paidBy?: string) {
-  if (!commission) return undefined;
-  return paidBy ? `${commission} (paid by ${paidBy})` : commission;
-}
-
 // "Refrigerator, Washer/Dryer" -> ["Refrigerator", "Washer/Dryer"]
 export function splitToList(value?: string | null) {
   if (!value) return [];
@@ -231,7 +226,6 @@ export function mapTermsToConsolidatedOfferData(
       terms.sellerContribution,
     ),
     financingTerms: terms?.financingTerms ?? "",
-    // commission: formatCommission(terms.commission, terms.paidBy),
     personalProperty: {
       included: splitToList(terms.personalPropertyIncluded),
       includedText: terms.personalPropertyIncluded,

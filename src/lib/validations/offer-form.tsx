@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { normalizeCommission } from "@/utils/formatCommission";
 
 /**
  * Enumerated options. Kept as `const` tuples so they can drive both the
@@ -79,7 +80,8 @@ export const offerFormSchema = z
     agentName: z.string().max(120).optional(),
     brokerageName: z.string().max(120).optional(),
     commission: z.preprocess(
-      (v) => (v == null ? "" : String(v).trim()),
+      // Accepts "$5,000" / "5,000" / "5000" or "3%"; stored as "5000" / "3%".
+      (v) => (v == null ? "" : normalizeCommission(String(v))),
       z
         .string()
         .max(20)

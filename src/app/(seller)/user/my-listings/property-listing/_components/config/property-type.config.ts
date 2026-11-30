@@ -245,7 +245,7 @@ export const PROPERTY_SPECIFICATIONS_CONFIG: Record<PropertyType, SpecRow[]> = {
         },
         {
           name: "parkingSpace",
-          label: "Parking space",
+          label: "Parking Spaces",
           type: "number",
           placeholder: "30",
           step: 1,

@@ -3,7 +3,9 @@ import {
   useAcceptOfferMutation,
   useGetSingleOfferQuery,
   useRejectOfferMutation,
+  useWithdrawOfferMutation,
 } from "@/redux/api/offerApi";
+import { canWithdrawOffer } from "@/utils/canWithdrawOffer";
 import { useSearchParams } from "next/navigation";
 import Empty from "@/components/ui/empty-data";
 import { useState } from "react";
@@ -30,6 +32,8 @@ export default function ReviewSentOfferContainer() {
   // Offer round shown in the details; null follows the latest round.
   const [selectedRound, setSelectedRound] = useState<number | null>(null);
   const [acceptOffer] = useAcceptOfferMutation();
+  const [withdrawOffer] = useWithdrawOfferMutation();
+  const [openWithdrawModal, setOpenWithdrawModal] = useState(false);
 
   const { data, isLoading } = useGetSingleOfferQuery(offerId, {
     skip: !offerId,
@@ -104,6 +108,18 @@ export default function ReviewSentOfferContainer() {
     }
   };
 
+  // The buyer withdraws their own offer or counter; the page then shows "Withdrawn".
+  const handleWithdrawOffer = async () => {
+    setOpenWithdrawModal(false);
+    toast.loading("Withdrawing offer...", { id: "withdraw" });
+    try {
+      await withdrawOffer(offerId).unwrap();
+      toast.success("Offer withdrawn successfully!", { id: "withdraw" });
+    } catch (error) {
+      toast.error(errorModification(error), { id: "withdraw" });
+    }
+  };
+
   return (
     <>
       <OffersSent
@@ -123,6 +139,28 @@ export default function ReviewSentOfferContainer() {
         isBuyerAddedAuthorizedSigner={isBuyerAddedAuthorizedSigner}
         onAcceptOffer={() => setOpenAcceptModal(true)}
         onReject={() => setOpenRejectModal(true)}
+        onWithdraw={
+          canWithdrawOffer(offer, "buyer")
+            ? () => setOpenWithdrawModal(true)
+            : undefined
+        }
+      />
+      <AppDialog
+        open={openWithdrawModal}
+        onOpenChange={setOpenWithdrawModal}
+        title="Withdraw Offer"
+        description="You are about to withdraw this offer. Are you sure you want to continue?"
+        actions={[
+          {
+            label: "Cancel",
+            variant: "outline",
+            onClick: () => setOpenWithdrawModal(false),
+          },
+          {
+            label: "Confirm",
+            onClick: () => handleWithdrawOffer(),
+          },
+        ]}
       />
       <AppDialog
         open={openRejectModal}

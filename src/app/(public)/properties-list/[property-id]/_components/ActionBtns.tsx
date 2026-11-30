@@ -4,11 +4,15 @@ import FavoriteIcon from "@/components/shared/favorite_icon/FavoriteIcon";
 import Share from "@/components/utils/share";
 import { Eye, Share2 } from "lucide-react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
+import { useState } from "react";
 import moment from "moment";
 import { useAppSelector } from "@/redux/hooks";
 import { cn } from "@/lib/utils";
 import { IUser, TPropertyStatus } from "@/types";
+import { useOpenOfferOnProperty } from "@/hooks/useOpenOfferOnProperty";
+import { ExistingOfferDialog } from "@/components/shared/dialog/ExistingOfferDialog";
+import { messageHref } from "@/utils/messageLink";
 
 export function ActionBtns({
   id,
@@ -32,7 +36,13 @@ export function ActionBtns({
   propertyAddress?: string;
 }) {
   const pathName = usePathname();
+  const router = useRouter();
   const user: any = useAppSelector((state) => state.auth.user);
+  const isBuyer = Boolean(user?.userId) && seller?._id !== user?.userId;
+  // Loaded with the page so the click can be blocked at once.
+  const { openOffer } = useOpenOfferOnProperty(isBuyer ? id : null);
+  const [showExistingOffer, setShowExistingOffer] = useState(false);
+
   return (
     <div
       className={cn(
@@ -45,21 +55,34 @@ export function ActionBtns({
         Interested in this property?
       </h2>
 
-      {/* Submit an offer button */}
-      <Link href={`/submit-offer?property=${id}`} className="block">
+      {/* Submit an offer button. One open offer per listing: with one
+          already open, explain instead of opening the form. */}
+      <Link
+        href={`/submit-offer?property=${id}`}
+        className="block"
+        onClick={(e) => {
+          if (!openOffer) return;
+          e.preventDefault();
+          setShowExistingOffer(true);
+        }}
+      >
         <button className="w-full cursor-pointer bg-primary-color hover:bg-primary-color/90 text-white font-semibold py-3 px-4 rounded-lg transition-colors">
           Submit an offer
         </button>
       </Link>
+      <ExistingOfferDialog
+        offer={openOffer}
+        open={showExistingOffer}
+        onOpenChange={setShowExistingOffer}
+        onWithdrawn={() => {
+          setShowExistingOffer(false);
+          router.push(`/submit-offer?property=${id}`);
+        }}
+      />
 
       {/* Message seller button */}
       <Link
-        href={`/message?${new URLSearchParams({
-          user: seller?._id ?? "",
-          ...(id ? { property: id } : {}),
-          ...(propertyAddress ? { address: propertyAddress } : {}),
-          ...(image ? { image } : {}),
-        }).toString()}`}
+        href={messageHref(seller?._id ?? "", { _id: id, address: propertyAddress })}
         className="block"
       >
         <button className="w-full cursor-pointer bg-[#2D3133] hover:bg-gray-900 text-white font-semibold py-3 px-4 rounded-lg transition-colors">

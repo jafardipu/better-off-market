@@ -5,6 +5,7 @@ import { mapOfferHistoryToNegotiationEvents } from "./utils.data";
 import { useGetSingleOfferQuery } from "@/redux/api/offerApi";
 import Empty from "@/components/ui/empty-data";
 import { useAppSelector } from "@/redux/hooks";
+import { formatListingAddress, messageHref } from "@/utils/messageLink";
 
 export default function OfferNegotiationStoryContainer() {
   const offerId = useSearchParams().get("offer");
@@ -36,14 +37,23 @@ export default function OfferNegotiationStoryContainer() {
 
   const messageLabel = isCurrentUserSeller ? "Message Buyer" : "Message Seller";
   const messageTargetId = isCurrentUserSeller ? offer.buyer._id : offer.seller._id;
-  const messageHref = `/message?user=${messageTargetId}`;
+  // The buyer's first message to the seller carries the listing's address.
+  const messageLink = messageHref(
+    messageTargetId,
+    isCurrentUserSeller
+      ? null
+      : {
+          _id: offer.property?._id,
+          address: formatListingAddress(offer.property),
+        },
+  );
 
   return (
     <NegotiationStory
       events={events}
       onBack={() => router.back()}
       messageLabel={messageLabel}
-      messageHref={messageHref}
+      messageHref={messageLink}
     />
   );
 }

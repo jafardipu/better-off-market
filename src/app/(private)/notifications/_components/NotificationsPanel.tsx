@@ -66,7 +66,7 @@ export default function NotificationsPanel({
               className="rounded-2xl border border-[#C4C7C780] md:px-5 px-3 py-4"
             >
               <div className=" flex justify-between gap-1.5">
-                <p className="text-sm font-semibold text-gray-scale-900">
+                <p className="text-base md:text-lg font-semibold text-gray-scale-900">
                   {notification?.message}
                 </p>
 
@@ -83,7 +83,7 @@ export default function NotificationsPanel({
               </div>
               {/* pre-line keeps paragraph breaks in long messages (e.g. the
                   buyer's "You've Reached an Agreement" notification). */}
-              <p className="mt-1 text-xs text-primary-gray whitespace-pre-line">
+              <p className="mt-1 text-sm md:text-base leading-relaxed text-primary-gray whitespace-pre-line">
                 {notification?.description}
               </p>
             </div>

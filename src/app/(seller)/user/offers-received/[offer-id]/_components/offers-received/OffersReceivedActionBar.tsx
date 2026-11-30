@@ -16,6 +16,8 @@ interface OffersReceivedActionBarProps {
   /** True once the seller submitted the contract details for this offer. */
   isContractDetailsSubmitted?: boolean;
   onSubmitContractDetails?: () => void;
+  /** Set only while the seller's own counter offer awaits the buyer. */
+  onWithdraw?: () => void;
 }
 
 const baseButton =
@@ -34,6 +36,7 @@ export function OffersReceivedActionBar({
   // isSellerAddedAuthorizedSigner,
   isContractDetailsSubmitted,
   onSubmitContractDetails,
+  onWithdraw,
 }: OffersReceivedActionBarProps) {
   const showFullActions = lastActionBy !== "seller";
   const isStatusClosed = CLOSED_OFFER_STATUSES.includes(status);
@@ -109,6 +112,20 @@ export function OffersReceivedActionBar({
             Counter offer
           </button>
         </Link>
+      ) : null}
+
+      {onWithdraw ? (
+        <button
+          type="button"
+          onClick={onWithdraw}
+          disabled={isSubmitting}
+          className={cn(
+            baseButton,
+            "border border-gray-400 bg-card text-primary-black hover:bg-muted/50 cursor-pointer rounded-md",
+          )}
+        >
+          Withdraw counter offer
+        </button>
       ) : null}
 
       <Link href={`/message?user=${buyerId}`}>

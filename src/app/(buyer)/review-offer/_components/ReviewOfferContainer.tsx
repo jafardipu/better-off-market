@@ -114,8 +114,8 @@ export default function ReviewOfferContainer() {
             },
             hasAgent: offerData?.hasAgent === "yes",
             personalProperty: {
-              included: offerData?.personalPropertyIncluded?.split(",") ?? [],
-              itemsToRemove: offerData?.itemsToBeRemoved?.split(",") ?? [],
+              included: offerData?.personalPropertyIncluded ?? "",
+              itemsToRemove: offerData?.itemsToBeRemoved ?? "",
             },
             closingTerms: {
               titleCompany: offerData?.titleCompany ?? "",

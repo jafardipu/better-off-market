@@ -3,7 +3,9 @@ import {
   useAcceptOfferMutation,
   useGetSingleOfferQuery,
   useRejectOfferMutation,
+  useWithdrawOfferMutation,
 } from "@/redux/api/offerApi";
+import { canWithdrawOffer } from "@/utils/canWithdrawOffer";
 import { OffersReceived } from "./offers-received";
 import { useParams, useSearchParams } from "next/navigation";
 import {
@@ -28,6 +30,8 @@ export default function OfferReceivedContainer() {
   const [acceptOffer] = useAcceptOfferMutation();
   const [openRejectModal, setOpenRejectModal] = useState(false);
   const [openAcceptModal, setOpenAcceptModal] = useState(false);
+  const [withdrawOffer] = useWithdrawOfferMutation();
+  const [openWithdrawModal, setOpenWithdrawModal] = useState(false);
   // Offer round shown in the details; null follows the latest round.
   const [selectedRound, setSelectedRound] = useState<number | null>(null);
 
@@ -125,6 +129,18 @@ export default function OfferReceivedContainer() {
     }
   };
 
+  // The seller withdraws their own counter offer; the page then shows "Withdrawn".
+  const handleWithdrawOffer = async () => {
+    setOpenWithdrawModal(false);
+    toast.loading("Withdrawing counter offer...", { id: "withdraw" });
+    try {
+      await withdrawOffer(offerId).unwrap();
+      toast.success("Counter offer withdrawn successfully!", { id: "withdraw" });
+    } catch (error) {
+      toast.error(errorModification(error), { id: "withdraw" });
+    }
+  };
+
   return (
     <>
       <OffersReceived
@@ -147,10 +163,39 @@ export default function OfferReceivedContainer() {
         onSubmitContractDetails={() => setOpenContractModal(true)}
         onAcceptOffer={() => setOpenAcceptModal(true)}
         onReject={() => setOpenRejectModal(true)}
+        onWithdraw={
+          canWithdrawOffer(offer, "seller")
+            ? () => setOpenWithdrawModal(true)
+            : undefined
+        }
+      />
+      <AppDialog
+        open={openWithdrawModal}
+        onOpenChange={setOpenWithdrawModal}
+        title="Withdraw Counter Offer"
+        description="You are about to withdraw your counter offer. This ends the negotiation on this offer. Are you sure you want to continue?"
+        actions={[
+          {
+            label: "Cancel",
+            variant: "outline",
+            onClick: () => setOpenWithdrawModal(false),
+          },
+          {
+            label: "Confirm",
+            onClick: () => handleWithdrawOffer(),
+          },
+        ]}
       />
       <MarkUnderContractDialog
+        // A new round (counter offer) means new terms to prefill from.
+        key={history.length}
         propertyId={property?._id}
         offerId={offerId}
+        prefill={{
+          buyerName: buyer?.name,
+          closingDate: currentTerms?.closingDate,
+          titleCompany: currentTerms?.titleCompany,
+        }}
         currentStatus={property?.status}
         open={isContractModalOpen}
         onOpenChange={handleContractModalChange}

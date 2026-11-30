@@ -7,6 +7,7 @@ import { POSSESSION_OPTIONS, type OfferFormValues } from "@/lib/validations/offe
 import { SummaryField } from "@/app/(buyer)/review-offer/_components/SummaryField";
 import { formatOrDash } from "../counter-offer-helpers";
 import { formatDateUS } from "@/utils/formatDateUS";
+import { formatSellerPostClosingOccupancy } from "@/app/(seller)/user/offers-received/[offer-id]/_components/offers-received/utils.offer-received";
 
 interface ClosingTermsEditableProps {
   originalValues: OfferFormValues;
@@ -49,6 +50,13 @@ export function ClosingTermsEditable({
             value={formatDateUS(values.closingDate)}
           />
           <SummaryField label="Possession" value={possessionLabel} />
+          <SummaryField
+            label="Seller post-closing occupancy"
+            value={formatSellerPostClosingOccupancy(
+              values.possession ?? undefined,
+              values.sellerPostClosingDays,
+            )}
+          />
         </div>
       }
       editContent={

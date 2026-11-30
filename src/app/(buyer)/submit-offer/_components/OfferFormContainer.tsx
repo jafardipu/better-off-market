@@ -17,6 +17,9 @@ import {
   setOfferDraft,
 } from "@/redux/features/offerDraftSlice";
 import { useAppSelector } from "@/redux/hooks";
+import { useState } from "react";
+import { useOpenOfferOnProperty } from "@/hooks/useOpenOfferOnProperty";
+import { ExistingOfferDialog } from "@/components/shared/dialog/ExistingOfferDialog";
 
 export default function OfferFormContainer() {
   const isEdit = useSearchParams().get("edit") === "true";
@@ -25,11 +28,21 @@ export default function OfferFormContainer() {
     skip: !propertyId,
   });
   const draft = useAppSelector(selectOfferDraft);
+  const isLoggedIn = Boolean(useAppSelector((state) => state.auth.user));
 
   const router = useRouter();
   const dispatch = useDispatch();
 
   const property = data?.data;
+
+  // One open offer per listing. This page can be reached without the listing's
+  // button (direct link, after login), so it checks too.
+  const { openOffer } = useOpenOfferOnProperty(isLoggedIn ? propertyId : null);
+  const [withdrawnOfferId, setWithdrawnOfferId] = useState<string | null>(null);
+  const blockingOffer =
+    openOffer && openOffer._id !== withdrawnOfferId ? openOffer : null;
+  const leaveForm = () =>
+    router.push(propertyId ? `/properties-list/${propertyId}` : "/my-offer");
 
   async function handleSubmit(
     values: OfferFormValues,
@@ -86,6 +99,16 @@ export default function OfferFormContainer() {
         onError={handleError}
         onCancel={() => window.history.back()}
         defaultValues={propertyId === draft?.propertyId ? draft?.values : null}
+      />
+
+      <ExistingOfferDialog
+        offer={blockingOffer}
+        open={Boolean(blockingOffer)}
+        // Closing without withdrawing leaves the form.
+        onOpenChange={(open) => {
+          if (!open) leaveForm();
+        }}
+        onWithdrawn={() => setWithdrawnOfferId(blockingOffer?._id ?? null)}
       />
     </Container>
   );

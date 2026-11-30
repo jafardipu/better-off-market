@@ -3,8 +3,6 @@ import { useFormContext, useWatch } from "react-hook-form";
 import { EditableCard } from "../ui/EditableCard";
 import { EditableTextareaField } from "../ui/EditableTextareaField";
 import type { OfferFormValues } from "@/lib/validations/offer-form";
-import { Pill } from "@/app/(buyer)/review-offer/_components/Pill";
-
 interface PersonalPropertyEditableProps {
   originalValues: OfferFormValues;
   isEditing: boolean;
@@ -12,13 +10,6 @@ interface PersonalPropertyEditableProps {
   onEdit: () => void;
   onDone?: () => void;
   onCancel: () => void;
-}
-
-function toPills(value: string | undefined) {
-  return (value ?? "")
-    .split(",")
-    .map((v) => v.trim())
-    .filter(Boolean);
 }
 
 export function PersonalPropertyEditable({
@@ -31,8 +22,9 @@ export function PersonalPropertyEditable({
 }: PersonalPropertyEditableProps) {
   const { control } = useFormContext<OfferFormValues>();
   const values = useWatch({ control });
-  const includedPills = toPills(values.personalPropertyIncluded);
-  const removedPills = toPills(values.itemsToBeRemoved);
+  // Shown as typed, not split into pills.
+  const included = values.personalPropertyIncluded?.trim();
+  const removed = values.itemsToBeRemoved?.trim();
 
   return (
     <EditableCard
@@ -49,29 +41,17 @@ export function PersonalPropertyEditable({
             <p className="text-xs font-semibold uppercase tracking-wide text-[#594139]">
               Included items
             </p>
-            <div className="mt-2 flex flex-wrap gap-2">
-              {includedPills.length > 0 ? (
-                includedPills.map((item) => <Pill key={item}>{item}</Pill>)
-              ) : (
-                <span className="text-sm text-muted-foreground">
-                  None specified
-                </span>
-              )}
-            </div>
+            <p className="mt-1 whitespace-pre-wrap text-sm text-primary-black md:text-lg">
+              {included || "None specified"}
+            </p>
           </div>
           <div>
             <p className="text-xs font-semibold uppercase tracking-wide text-[#594139]">
               Items to be removed
             </p>
-            <div className="mt-2 flex flex-wrap gap-2">
-              {removedPills.length > 0 ? (
-                removedPills.map((item) => <Pill key={item}>{item}</Pill>)
-              ) : (
-                <span className="text-sm text-muted-foreground">
-                  None specified
-                </span>
-              )}
-            </div>
+            <p className="mt-1 whitespace-pre-wrap text-sm text-primary-black md:text-lg">
+              {removed || "None specified"}
+            </p>
           </div>
         </div>
       }

@@ -7,6 +7,7 @@ import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { FormLabel } from "@/components/ui/form";
 import type { OfferFormValues } from "@/lib/validations/offer-form";
 import { formatOrDash } from "../counter-offer-helpers";
+import { formatCommission } from "@/utils/formatCommission";
 import { SummaryField } from "@/app/(buyer)/review-offer/_components/SummaryField";
 interface RealEstateAgentEditableProps {
   originalValues: OfferFormValues;
@@ -38,16 +39,30 @@ export function RealEstateAgentEditable({
       onDone={onDone}
       onCancel={onCancel}
       viewContent={
-        <div className="grid grid-cols-2 gap-x-6 gap-y-4">
-          <SummaryField
-            label="Agent name"
-            value={formatOrDash(values.agentName)}
-          />
-          <SummaryField
-            label="Commission"
-            value={formatOrDash(values.commission)}
-          />
-        </div>
+        isWorkingWithAgent ? (
+          <div className="grid grid-cols-2 gap-x-6 gap-y-4">
+            <SummaryField
+              label="Agent name"
+              value={formatOrDash(values.agentName)}
+            />
+            <SummaryField
+              label="Brokerage name"
+              value={formatOrDash(values.brokerageName)}
+            />
+            <SummaryField
+              label="Commission"
+              value={formatOrDash(formatCommission(values.commission))}
+            />
+            <SummaryField
+              label="Commission paid by"
+              value={formatOrDash(values.paidBy)}
+            />
+          </div>
+        ) : (
+          <p className="text-sm text-muted-foreground">
+            Buyer is not working with a real estate agent.
+          </p>
+        )
       }
       editContent={
         <div className="flex flex-col gap-5">
@@ -101,8 +116,10 @@ export function RealEstateAgentEditable({
               control={control}
               name="commission"
               label="Commission ($ or %)"
-              placeholder="e.g. 3% or 5000"
-              originalValue={formatOrDash(originalValues.commission)}
+              placeholder="e.g. 3% or $5,000"
+              originalValue={formatOrDash(
+                formatCommission(originalValues.commission),
+              )}
             />
             <div>
               <FormLabel>Paid By</FormLabel>

@@ -6,6 +6,7 @@ import ImageWithFallback from "../image/ImageWithFallback";
 import { getOfferStatusBadge } from "@/components/utils/getOfferStatusBadge";
 import { Button } from "@/components/ui/button";
 import { priceFormatter } from "../utils/priceFormatter";
+import { canWithdrawOffer } from "@/utils/canWithdrawOffer";
 
 export interface PropertyCardProps {
   id: string;
@@ -40,7 +41,15 @@ export interface PropertyCardProps {
 //   }
 // };
 
-export default function OfferedCard({ data }: { data: IOffer }) {
+export default function OfferedCard({
+  data,
+  onWithdraw,
+}: {
+  data: IOffer;
+  /** Shown while the seller's own counter offer is awaiting the buyer. */
+  onWithdraw?: (offerId: string) => void;
+}) {
+  const showWithdraw = Boolean(onWithdraw) && canWithdrawOffer(data, "seller");
   return (
     <div className="flex flex-col sm:flex-row gap-4 p-4 border border-primary-border-color rounded-lg bg-white hover:shadow-md transition-shadow">
       {/* Property Image */}
@@ -88,9 +97,22 @@ export default function OfferedCard({ data }: { data: IOffer }) {
         </div>
       </div>
 
-      {/* Action Button */}
-      <div className="flex items-center shrink-0 w-full sm:w-auto">
-        <Link href={`/user/offers-received/${data?._id}`}>
+      {/* Action Buttons */}
+      <div className="flex items-center gap-2 shrink-0 w-full sm:w-auto">
+        {showWithdraw ? (
+          <Button
+            type="button"
+            variant="outline"
+            onClick={() => onWithdraw?.(data._id)}
+            className="flex-1 sm:flex-none px-6 rounded-lg font-semibold text-sm cursor-pointer py-4.5 border border-gray-400"
+          >
+            Withdraw
+          </Button>
+        ) : null}
+        <Link
+          href={`/user/offers-received/${data?._id}`}
+          className={showWithdraw ? "flex-1 sm:flex-none" : "w-full sm:w-auto"}
+        >
           <Button
             className={`w-full sm:w-auto px-6 rounded-lg font-semibold text-sm transition-colors cursor-pointer py-4.5 bg-primary-color text-white hover:bg-slate-800`}
           >

@@ -68,10 +68,30 @@ const maskedDateClass = cn(
   "text-transparent caret-transparent [&::-webkit-datetime-edit]:text-transparent",
 );
 
+/** Contract details already known from the accepted offer; the seller can edit them. */
+export interface ContractDetailsPrefill {
+  buyerName?: string;
+  /** Any date string from the offer; only its YYYY-MM-DD part is used. */
+  closingDate?: string;
+  titleCompany?: string;
+}
+
+/**
+ * The offer's closing date as an <input type="date"> value. Left blank when
+ * it isn't a date or is already past, since the field doesn't allow past dates.
+ */
+function toClosingDateInput(value?: string) {
+  const day = value?.trim().match(/^\d{4}-\d{2}-\d{2}/)?.[0];
+  if (!day) return "";
+  return day >= format(new Date(), "yyyy-MM-dd") ? day : "";
+}
+
 interface MarkUnderContractDialogProps {
   propertyId: string;
   /** Links the contract to an accepted offer (opened from the offer page). */
   offerId?: string;
+  /** Fills questions 1-3 from the accepted offer. */
+  prefill?: ContractDetailsPrefill;
   currentStatus: TPropertyStatus;
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -82,6 +102,7 @@ interface MarkUnderContractDialogProps {
 export function MarkUnderContractDialog({
   propertyId,
   offerId,
+  prefill,
   currentStatus,
   open,
   onOpenChange,
@@ -89,12 +110,19 @@ export function MarkUnderContractDialog({
 }: MarkUnderContractDialogProps) {
   const [markUnderContract, { isLoading }] = useMarkUnderContractMutation();
 
+  const prefilledValues = {
+    buyerName: prefill?.buyerName?.trim() ?? "",
+    closingDate: toClosingDateInput(prefill?.closingDate),
+    titleCompany: prefill?.titleCompany?.trim() ?? "",
+  };
+  const hasPrefill = Object.values(prefilledValues).some(Boolean);
+
+  // The offer page renders this dialog only after the offer has loaded, so the
+  // accepted offer's details are known when the form is created.
   const form = useForm<ContractDetailsValues>({
     resolver: zodResolver(contractDetailsSchema),
     defaultValues: {
-      buyerName: "",
-      closingDate: "",
-      titleCompany: "",
+      ...prefilledValues,
       buyerContactSource: undefined,
       certified: false,
     },
@@ -154,9 +182,17 @@ export function MarkUnderContractDialog({
             onSubmit={form.handleSubmit(handleSubmit)}
             className="space-y-4"
           >
-            <h3 className="text-lg font-semibold text-primary-black">
-              Contract Details
-            </h3>
+            <div>
+              <h3 className="text-lg font-semibold text-primary-black">
+                Contract Details
+              </h3>
+              {hasPrefill ? (
+                <p className="mt-1 text-xs text-primary-gray">
+                  We filled these in from the accepted offer. You can edit
+                  them if anything has changed.
+                </p>
+              ) : null}
+            </div>
 
             <FormField
               control={form.control}

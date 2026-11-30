@@ -186,14 +186,7 @@ export function CounterOfferEditor({
 
         {/* Sidebar column */}
         <div className="flex flex-col gap-6">
-          <NoteEditable
-            originalValues={originalValues}
-            isEditing={editing.notes}
-            isChanged={changed.notes}
-            onEdit={() => startEdit("notes")}
-            onDone={() => finishEdit("notes")}
-            onCancel={() => cancelEdit("notes")}
-          />
+          <NoteEditable originalValues={originalValues} />
 
           {documents && documents.length > 0 ? (
             <SummaryCard title="Documents" icon={<FileText size={18} />}>

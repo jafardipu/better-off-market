@@ -55,8 +55,8 @@ function getPinIcon(): google.maps.Symbol {
 }
 
 // Last-resort fallback if geolocation is denied/unsupported and no
-// defaultCenter prop was passed — adjust to your market.
-const FALLBACK_CENTER = { lat: 23.8103, lng: 90.4125 };
+// defaultCenter prop was passed: Cincinnati, OH.
+const FALLBACK_CENTER = { lat: 39.1031, lng: -84.512 };
 
 function hasPlacedPin(value?: ILocation) {
   const [lng, lat] = value?.coordinates ?? [];

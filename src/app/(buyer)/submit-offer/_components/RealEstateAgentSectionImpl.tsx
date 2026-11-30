@@ -144,9 +144,8 @@ function RealEstateAgentSectionImpl() {
                 <Input
                   {...field}
                   type="text"
-                  inputMode="numeric"
                   disabled={!isWorkingWithAgent}
-                  placeholder="e.g. 3% or 5000"
+                  placeholder="e.g. 3% or $5,000"
                   className="border border-primary-border-color bg-[#F2F4F6] py-5.5"
                   onKeyDown={(e) => {
                     const allowedKeys = [

@@ -19,6 +19,7 @@ import { SummaryField } from "@/app/(buyer)/review-offer/_components/SummaryFiel
 import { ContingencyItem } from "@/app/(buyer)/review-offer/_components/ContingencyItem";
 import { DollarIcon, PersonalPropertyIcon } from "@/icons";
 import { cn } from "@/lib/utils";
+import { formatCommission } from "@/utils/formatCommission";
 
 interface OfferTermsSectionsProps {
   data: ConsolidatedOfferData;
@@ -166,9 +167,11 @@ export function OfferTermsSections({
               />
               <SummaryField
                 label="Commission"
-                value={agent.commission || "—"}
+                value={formatCommission(agent.commission) || "—"}
                 previousValue={
-                  bothHaveAgent ? prevAgent?.commission || "—" : undefined
+                  bothHaveAgent
+                    ? formatCommission(prevAgent?.commission) || "—"
+                    : undefined
                 }
               />
               <SummaryField

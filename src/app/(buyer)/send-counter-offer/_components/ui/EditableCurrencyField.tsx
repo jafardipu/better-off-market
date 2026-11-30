@@ -39,7 +39,12 @@ export function EditableCurrencyField<T extends FieldValues>({
                 type="text"
                 inputMode="numeric"
                 onKeyDown={blockNonDigitKeys}
-                onChange={(e) => field.onChange(toWholeNumberText(e.target.value))}
+                onChange={(e) => {
+                  // Store a number so the summary formats it ($83,000) and
+                  // change detection compares numbers, not "83000" vs 84000.
+                  const digits = toWholeNumberText(e.target.value);
+                  field.onChange(digits === "" ? "" : Number(digits));
+                }}
                 className="pl-7 border border-primary-border-color bg-[#F2F4F6] py-5"
               />
             </div>

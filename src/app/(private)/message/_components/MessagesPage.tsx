@@ -71,6 +71,87 @@ function normalizeMessage(raw: any): ChatMessage {
   };
 }
 
+// ── Local (optimistic) messages ─────────────────────────────────────────
+// A sent message shows at once with a temporary id. The send's ack returns
+// the saved message, which replaces exactly that entry. The
+// "new-message::<chatId>" echo can arrive before or after the ack, or not at
+// all (a new conversation has no chatId yet), so it is matched by id or by
+// content, never by position: position matching let one message's echo
+// overwrite another's bubble.
+const LOCAL_ID_PREFIX = "tmp_";
+
+const isLocalMessage = (m: ChatMessage) => m._id.startsWith(LOCAL_ID_PREFIX);
+
+const sameContent = (a: ChatMessage, b: ChatMessage) =>
+  a.text === b.text &&
+  (a.imageUrl ?? []).join("|") === (b.imageUrl ?? []).join("|");
+
+/** The saved message, keeping the local property image if the server dropped it. */
+function confirmedFrom(real: ChatMessage, local: ChatMessage): ChatMessage {
+  if (!real.propertyInfo) return { ...real, propertyInfo: local.propertyInfo };
+  return {
+    ...real,
+    propertyInfo: {
+      ...local.propertyInfo,
+      ...real.propertyInfo,
+      image: real.propertyInfo.image || local.propertyInfo?.image,
+    },
+  };
+}
+
+/** Swap the local entry `localId` for the saved message from the send's ack. */
+function confirmLocal(
+  prev: ChatMessage[],
+  localId: string,
+  real: ChatMessage,
+): ChatMessage[] {
+  // The echo already put the saved message in the list.
+  if (prev.some((m) => m._id === real._id)) {
+    return prev.filter((m) => m._id !== localId);
+  }
+  return prev.map((m) => (m._id === localId ? confirmedFrom(real, m) : m));
+}
+
+/** Add a message pushed by the server, replacing our own local copy of it. */
+function addIncoming(
+  prev: ChatMessage[],
+  real: ChatMessage,
+  userId?: string,
+): ChatMessage[] {
+  if (prev.some((m) => m._id === real._id)) return prev;
+  if (real.sender === userId) {
+    const local = prev.find((m) => isLocalMessage(m) && sameContent(m, real));
+    if (local) {
+      return prev.map((m) => (m === local ? confirmedFrom(real, m) : m));
+    }
+  }
+  return [...prev, real];
+}
+
+/**
+ * A freshly loaded page plus local messages still waiting for the server.
+ * A local one is dropped once the page already holds its saved copy.
+ */
+function withUnconfirmed(
+  fetched: ChatMessage[],
+  prev: ChatMessage[],
+  otherUserId: string,
+): ChatMessage[] {
+  const unconfirmed = prev.filter(
+    (local) =>
+      isLocalMessage(local) &&
+      local.receiver === otherUserId &&
+      !fetched.some(
+        (m) =>
+          m.sender === local.sender &&
+          sameContent(m, local) &&
+          Math.abs(Date.parse(m.createdAt) - Date.parse(local.createdAt)) <
+            2 * 60_000,
+      ),
+  );
+  return [...fetched, ...unconfirmed];
+}
+
 function toConversation(item: ChatListItem, userId?: string): Conversation {
   const other = item.chat.participants[0];
   const unread =
@@ -117,11 +198,15 @@ export default function MessagesContainer() {
   const [isReceiverTyping, setIsReceiverTyping] = useState(false);
 
   const typingTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const pendingSendsRef = useRef<string[]>([]);
 
   const [selectedUserId, setSelectedUserIdState] = useState<string | null>(
     () => searchParams.get("user"),
   );
+  // Read by send acks, which can arrive after the user switched conversations.
+  const selectedUserIdRef = useRef(selectedUserId);
+  useEffect(() => {
+    selectedUserIdRef.current = selectedUserId;
+  }, [selectedUserId]);
 
   useEffect(() => {
     setSelectedUserIdState(searchParams.get("user"));
@@ -271,7 +356,10 @@ export default function MessagesContainer() {
         return;
       }
       pending = false;
-      setMessages(raw.map(normalizeMessage));
+      // Keep messages still being sent; a reload must not drop them.
+      setMessages((prev) =>
+        withUnconfirmed(raw.map(normalizeMessage), prev, selectedUserId),
+      );
       setMessagesLoading(false);
       setMessagesError(false);
     };
@@ -318,9 +406,11 @@ export default function MessagesContainer() {
   }, [socket]);
 
   // ── Set chatId when selectedUser changes ───────────────────────────────
+  // Also re-runs on a switch between two people with no chat yet, so a
+  // chatId taken from a send ack doesn't carry over to the next person.
   useEffect(() => {
     setChatId(selectedUser?.chatId ?? "");
-  }, [selectedUser?.chatId]);
+  }, [selectedUser?.chatId, selectedUserId]);
 
   // ── Real-time new message ───────────────────────────────────────────────
   useEffect(() => {
@@ -329,34 +419,7 @@ export default function MessagesContainer() {
 
     const handleNewMessage = (res: any) => {
       const normalized = normalizeMessage(res);
-
-      setMessages((prev) => {
-        // Our own message echoing back — resolve the oldest pending optimistic entry
-        if (
-          normalized.sender === userId &&
-          pendingSendsRef.current.length > 0
-        ) {
-          const tempId = pendingSendsRef.current.shift()!;
-          return prev.map((m) =>
-            m._id === tempId
-              ? {
-                  ...normalized,
-                  propertyInfo: normalized.propertyInfo
-                    ? {
-                        ...m.propertyInfo,
-                        ...normalized.propertyInfo,
-                        image:
-                          normalized.propertyInfo.image || m.propertyInfo?.image,
-                      }
-                    : m.propertyInfo,
-                }
-              : m,
-          );
-        }
-        // Message from the other participant — append if we don't already have it
-        const exists = prev.some((m) => m._id === normalized._id);
-        return exists ? prev : [...prev, normalized];
-      });
+      setMessages((prev) => addIncoming(prev, normalized, userId));
 
       setIsMsgSendLoading(false);
       socket.emit("seen", { chatId });
@@ -406,46 +469,87 @@ export default function MessagesContainer() {
   }, [socket, chatId]);
 
   // ── Send message ─────────────────────────────────────────────────────
+  // Sends a local message and settles it from the ack: the saved message
+  // replaces it, or it is marked "failed" with a Retry button.
+  const emitSend = useCallback(
+    (local: ChatMessage) => {
+      if (!socket || !local.receiver) return;
+      socket.timeout(SOCKET_ACK_TIMEOUT_MS).emit(
+        "send_message",
+        {
+          receiver: local.receiver,
+          text: local.text,
+          imageUrl: local.imageUrl ?? [],
+          ...(local.propertyInfo ? { propertyInfo: local.propertyInfo } : {}),
+        },
+        (err: Error | null, res?: SocketAck<RawMessage>) => {
+          if (err || !res?.success || !res.data) {
+            setMessages((prev) =>
+              prev.map((m) =>
+                m._id === local._id
+                  ? { ...m, _isPending: false, _status: "failed" }
+                  : m,
+              ),
+            );
+            return;
+          }
+          const saved = normalizeMessage(res.data);
+          setMessages((prev) => confirmLocal(prev, local._id, saved));
+          // A first message creates the chat; listen for its messages now
+          // rather than waiting for the chat list to arrive.
+          if (saved.chat && local.receiver === selectedUserIdRef.current) {
+            setChatId((current) => current || String(saved.chat));
+          }
+        },
+      );
+    },
+    [socket],
+  );
+
+  const handleRetry = useCallback(
+    (messageId: string) => {
+      const local = messages.find((m) => m._id === messageId);
+      if (!local) return;
+      setMessages((prev) =>
+        prev.map((m) =>
+          m._id === messageId
+            ? { ...m, _isPending: true, _status: "sending" }
+            : m,
+        ),
+      );
+      emitSend(local);
+    },
+    [messages, emitSend],
+  );
+
   const handleSend = async (content: string, files?: File[]) => {
     if (!socket || !userId || !selectedUser?._id) return;
     setIsMsgSendLoading(true);
 
-    const payload: { text: string; imageUrl: string[]; receiver: string } = {
-      text: content,
-      imageUrl: [],
-      receiver: selectedUser._id,
-    };
+    let imageUrl: string[] = [];
 
     try {
       if (files?.length) {
         const formData = new FormData();
         files.forEach((file) => formData.append("images", file));
         const res = await fileUploadFn(formData).unwrap();
-        payload.imageUrl =
-          res?.data?.map((img: { url: string }) => img.url) ?? [];
+        imageUrl = res?.data?.map((img: { url: string }) => img.url) ?? [];
       }
 
-      const tempId = `tmp_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
-      const optimistic: ChatMessage = {
-        _id: tempId,
+      const local: ChatMessage = {
+        _id: `${LOCAL_ID_PREFIX}${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
         sender: userId,
-        text: payload.text,
-        imageUrl: payload.imageUrl,
+        receiver: selectedUser._id,
+        text: content,
+        imageUrl,
         propertyInfo,
         createdAt: new Date().toISOString(),
         _isPending: true,
         _status: "sending",
       };
 
-      pendingSendsRef.current.push(tempId);
-      setMessages((prev) => [...prev, optimistic]);
-
-      socket.emit("send_message", {
-        receiver: selectedUser._id,
-        text: payload.text,
-        imageUrl: payload.imageUrl,
-        ...(propertyInfo ? { propertyInfo } : {}),
-      });
+      setMessages((prev) => [...prev, local]);
+      emitSend(local);
 
       if (propertyInfo) clearPropertyReference();
 
@@ -531,6 +635,7 @@ export default function MessagesContainer() {
                 selectedUser={selectedUser as SelectedUser}
                 loading={messagesLoading}
                 isReceiverTyping={isReceiverTyping}
+                onRetry={handleRetry}
               />
             )}
             <MessageInput

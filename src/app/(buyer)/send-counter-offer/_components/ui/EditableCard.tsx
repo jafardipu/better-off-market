@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { Pencil, X } from "lucide-react";
+import { Pencil } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 interface EditableCardProps {
@@ -24,7 +24,7 @@ interface EditableCardProps {
  * Every section in the counter-offer editor is one of three states:
  *  - idle:     plain summary + "Edit" link
  *  - changed:  highlighted "Changed" card with a Current vs Original comparison + "Change" link
- *  - editing:  live form fields + "Cancel" link
+ *  - editing:  live form fields + "Done" (keep) / "Discard changes" (restore)
  */
 export function EditableCard({
   title,
@@ -77,25 +77,26 @@ export function EditableCard({
           </button>
         ) : null}
 
+        {/* "Done" keeps the edits. The other link restores the values from
+            before this edit, so it says so instead of a close-looking "✕ Cancel". */}
         {isEditing ? (
           <div className="mb-4 flex items-center gap-3">
+            <button
+              type="button"
+              onClick={onCancel}
+              className="text-sm font-medium text-red-500 cursor-pointer hover:underline"
+            >
+              Discard changes
+            </button>
             {onDone ? (
               <button
                 type="button"
                 onClick={onDone}
-                className="inline-flex items-center gap-1 text-sm font-medium text-[#1F4E8B] cursor-pointer hover:underline"
+                className="rounded-md bg-primary-color px-4 py-1.5 text-sm font-semibold text-white cursor-pointer hover:bg-slate-800"
               >
                 Done
               </button>
             ) : null}
-            <button
-              type="button"
-              onClick={onCancel}
-              className="inline-flex items-center gap-1 text-sm font-medium text-red-500 cursor-pointer hover:text-destructive"
-            >
-              <X size={13} />
-              Cancel
-            </button>
           </div>
         ) : null}
       </div>

@@ -1,6 +1,7 @@
 import { MessageSquareText } from "lucide-react";
 import { cn } from "@/lib/utils";
 import Link from "next/link";
+import { messageHref } from "@/utils/messageLink";
 import {
   CLOSED_OFFER_STATUSES,
   OFFER_STATUS,
@@ -17,6 +18,10 @@ interface OffersReceivedActionBarProps {
   lastActionBy?: "buyer" | "seller";
   status: (typeof OFFER_STATUS)[keyof typeof OFFER_STATUS];
   isBuyerAddedAuthorizedSigner?: boolean;
+  /** Set only while the buyer's own offer or counter awaits the seller. */
+  onWithdraw?: () => void;
+  /** The listing, so the first message to the seller carries its address. */
+  property?: { _id?: string; address?: string };
 }
 
 const baseButton =
@@ -34,6 +39,8 @@ export function OffersSentActionBar({
   status,
   // OLD FLOW (contracts / e-signing) — disabled for now on attorney advice.
   // isBuyerAddedAuthorizedSigner,
+  onWithdraw,
+  property,
 }: OffersReceivedActionBarProps) {
   const showFullActions = lastActionBy !== "buyer";
   const isStatusClosed = CLOSED_OFFER_STATUSES.includes(status);
@@ -92,7 +99,21 @@ export function OffersSentActionBar({
         </Link>
       ) : null}
 
-      <Link href={`/message?user=${sellerId}`}>
+      {onWithdraw ? (
+        <button
+          type="button"
+          onClick={onWithdraw}
+          disabled={isSubmitting}
+          className={cn(
+            baseButton,
+            "border border-gray-400 bg-card text-primary-black hover:bg-muted/50 cursor-pointer rounded-md",
+          )}
+        >
+          Withdraw
+        </button>
+      ) : null}
+
+      <Link href={messageHref(sellerId ?? "", property)}>
         <button
           type="button"
           disabled={isSubmitting}
