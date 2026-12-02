@@ -13,6 +13,7 @@ import {
 import { SummaryCard } from "./SummaryCard";
 import { SummaryField } from "./SummaryField";
 import { formatCommission } from "@/utils/formatCommission";
+import { paidByLabel } from "@/app/(seller)/user/offers-received/[offer-id]/_components/offers-received/utils.offer-received";
 import { ContingencyItem } from "./ContingencyItem";
 import {
   DocIcon,
@@ -35,7 +36,13 @@ export interface OfferSummaryData {
   inspection: { required: boolean; days?: number };
   appraisal: { required: boolean; days?: number };
 
-  agent?: { name: string; commission: string };
+  agent?: {
+    name: string;
+    brokerageName?: string;
+    commission: string;
+    /** "buyer" | "seller": who pays the agent's commission. */
+    paidBy?: string;
+  };
 
   /** Shown as the buyer typed it, not split into pills. */
   personalProperty: {
@@ -47,7 +54,12 @@ export interface OfferSummaryData {
     titleCompany: string;
     closingDate: string;
     possession: string;
+    /** "N/A" at closing, "X Days" post-closing. */
+    sellerPostClosingOccupancy: string;
   };
+
+  /** Shown as the buyer typed it. */
+  additionalTerms?: string;
 
   documents?: File[];
   notesToSeller?: string;
@@ -148,13 +160,22 @@ export function OfferSummary({ data, sidebarFooter }: OfferSummaryProps) {
         {data?.hasAgent ? (
           <SummaryCard title="Real Estate Agent">
             <div className="grid grid-cols-2 gap-x-6 gap-y-4">
+              {/* Same fields and labels as the offer detail pages. */}
               <SummaryField
                 label="Agent name"
-                value={data?.agent?.name || ""}
+                value={data?.agent?.name || "—"}
+              />
+              <SummaryField
+                label="Brokerage name"
+                value={data?.agent?.brokerageName || "—"}
               />
               <SummaryField
                 label="Commission"
-                value={formatCommission(data?.agent?.commission)}
+                value={formatCommission(data?.agent?.commission) || "—"}
+              />
+              <SummaryField
+                label="Paid by"
+                value={paidByLabel(data?.agent?.paidBy)}
               />
             </div>
           </SummaryCard>
@@ -182,7 +203,7 @@ export function OfferSummary({ data, sidebarFooter }: OfferSummaryProps) {
         </SummaryCard>
 
         <SummaryCard title="Closing Terms" icon={<Calendar size={18} />}>
-          <div className="grid grid-cols-2 gap-x-6 gap-y-4 sm:grid-cols-3">
+          <div className="grid grid-cols-2 gap-x-6 gap-y-4">
             <SummaryField
               label="Title company"
               value={data.closingTerms.titleCompany}
@@ -195,7 +216,21 @@ export function OfferSummary({ data, sidebarFooter }: OfferSummaryProps) {
               label="Possession"
               value={data.closingTerms.possession}
             />
+            <SummaryField
+              label="Seller post-closing occupancy"
+              value={data.closingTerms.sellerPostClosingOccupancy}
+            />
           </div>
+        </SummaryCard>
+
+        {/* Same position as on the offer form: right after Closing Terms. */}
+        <SummaryCard
+          title="Additional Terms / Conditions"
+          icon={<MessageSquareText color="#00214C" size={18} />}
+        >
+          <p className="whitespace-pre-wrap wrap-break-word text-sm text-primary-black md:text-lg">
+            {data.additionalTerms?.trim() || "None specified"}
+          </p>
         </SummaryCard>
         <div className="hidden lg:flex">{sidebarFooter}</div>
       </div>

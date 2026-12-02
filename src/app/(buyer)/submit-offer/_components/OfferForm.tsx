@@ -70,7 +70,7 @@ export function OfferForm({
         <SingleTextareaSection
           title="Additional Terms / Conditions"
           name="additionalTerms"
-          placeholder="e.g., Buyer requests washer and dryer to remain with property."
+          placeholder="Optional: Enter any additional terms or conditions."
         />
         <SupportingDocumentsSection onFilesChange={setSupportingDocuments} />
         <SingleTextareaSection

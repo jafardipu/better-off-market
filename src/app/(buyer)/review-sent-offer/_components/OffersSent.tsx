@@ -9,7 +9,7 @@ import { ConsolidatedSentOfferCard } from "./ConsolidatedSentOfferCard";
 import { IPropertyResponse, IUser } from "@/types";
 import OfferPropertyCard from "@/components/shared/card/offer-property-card";
 import { OffersSentActionBar } from "./OffersSentActionBar";
-import { formatListingAddress } from "@/utils/messageLink";
+import { formatListingAddress } from "@/utils/formatListingAddress";
 
 interface OffersReceivedProps {
   offerId: string;

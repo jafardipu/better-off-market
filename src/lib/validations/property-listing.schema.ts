@@ -41,17 +41,19 @@ export const propertyListingSchema = z
     // map location
     location: locationSchema,
 
-    // Basic Information
-    streetAddress: z.string().min(1, "Street address is required"),
-    state: z.string().min(1, "State is required"),
+    // Basic Information. Address parts are trimmed, so a trailing space typed
+    // by the seller never reaches the API ("Cincinnati " → "Cincinnati").
+    streetAddress: z.string().trim().min(1, "Street address is required"),
+    state: z.string().trim().min(1, "State is required"),
     county: z
       .string({ message: "County is required" })
+      .trim()
       .min(1, "County is required"),
     countyType: z
       .string({ error: "County is required" })
       .min(1, "County is required"),
-    city: z.string().min(1, "City is required"),
-    zipCode: z.string().min(5, "Enter a valid ZIP code"),
+    city: z.string().trim().min(1, "City is required"),
+    zipCode: z.string().trim().min(5, "Enter a valid ZIP code"),
     // county: z.string().min(1, "County is required"),
     parcelIds: z.string().optional(),
     listingPrice: z.coerce

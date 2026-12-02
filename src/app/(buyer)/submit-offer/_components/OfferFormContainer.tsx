@@ -1,4 +1,5 @@
 "use client";
+import { formatListingAddress } from "@/utils/formatListingAddress";
 import type { OfferFormValues } from "@/lib/validations/offer-form";
 import { OfferForm } from "./OfferForm";
 import Container from "@/components/shared/container/Container";
@@ -78,8 +79,8 @@ export default function OfferFormContainer() {
             <Skeleton className="h-5 lg:w-136  md:w-96  w-52 bg-gray-300" />
           ) : (
             <span className="text-sm text-primary-color font-medium flex gap-1 items-center line-clamp-1">
-              <MapPin size={14} /> {property?.streetAddress}, {property?.city},{" "}
-              {property?.state}, {property?.zipCode} , {property?.county}
+              <MapPin size={14} />{" "}
+              {formatListingAddress(property, { withCounty: true })}
             </span>
           )}
           <h4 className="md:text-3xl text-2xl font-semibold">

@@ -6,10 +6,16 @@ import { IApiSingleDataResponse } from "@/types/api-response";
 import { IPropertyResponse } from "@/types";
 import Empty from "@/components/ui/empty-data";
 import { Metadata } from "next";
+import { formatListingAddress } from "@/utils/formatListingAddress";
 
 interface PageProps {
   params: Promise<{ "property-id": string }>;
 }
+
+// Status and price changes call revalidateProperties(), but some happen where
+// that can't run (the admin dashboard, the mobile app, the API itself). Rebuild
+// at most once a minute so buyers never see a stale status for long.
+export const revalidate = 60;
 
 async function getProperty(propertyId: string) {
   return apiGet<IApiSingleDataResponse<IPropertyResponse>>(
@@ -43,13 +49,15 @@ export async function generateMetadata({
     };
   }
 
-  const { city, marketingDescription, streetAddress, listingPrice, photos } =
-    property?.data;
+  const { marketingDescription, listingPrice, photos } = property.data;
 
-  const metaTitle = `${city}, ${streetAddress}`;
+  // Link previews (Messages, Facebook...) show this as the listing's name.
+  const metaTitle = formatListingAddress(property.data) || "Property listing";
   const metaDescription =
     marketingDescription?.slice(0, 160) ||
-    `${city}, ${streetAddress} — $${listingPrice ?? "N/A"} in ${streetAddress ?? "Better Off Market"}`;
+    (listingPrice
+      ? `${metaTitle} — $${Number(listingPrice).toLocaleString("en-US")} on Better Off Market`
+      : `${metaTitle} on Better Off Market`);
 
   return {
     title: metaTitle,

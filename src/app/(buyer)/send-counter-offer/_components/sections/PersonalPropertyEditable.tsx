@@ -62,12 +62,18 @@ export function PersonalPropertyEditable({
             name="personalPropertyIncluded"
             label="Personal property included"
             placeholder="e.g. Refrigerator, Washer/Dryer..."
+            originalValue={
+              originalValues.personalPropertyIncluded?.trim() || "None specified"
+            }
           />
           <EditableTextareaField
             control={control}
             name="itemsToBeRemoved"
             label="Items to be removed"
             placeholder="e.g. Broken shed, debris in basement..."
+            originalValue={
+              originalValues.itemsToBeRemoved?.trim() || "None specified"
+            }
           />
         </div>
       }

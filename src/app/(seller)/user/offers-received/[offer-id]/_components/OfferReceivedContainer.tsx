@@ -1,4 +1,5 @@
 "use client";
+import { formatListingAddress } from "@/utils/formatListingAddress";
 import {
   useAcceptOfferMutation,
   useGetSingleOfferQuery,
@@ -80,7 +81,7 @@ export default function OfferReceivedContainer() {
   } = offer;
 
   const buyerName = buyer?.name;
-  const propertyLabel = `${property.propertyType} — ${property.streetAddress},  ${property.city}, ${property.state}, ${property.zipCode}, ${property.county}`;
+  const propertyLabel = `${property.propertyType} — ${formatListingAddress(property, { withCounty: true })}`;
   const offersSubmittedCount = history.length;
 
   const rounds = getOfferRounds(history, currentTerms, lastActionBy);

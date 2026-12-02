@@ -1,3 +1,4 @@
+import { formatListingAddress } from "@/utils/formatListingAddress";
 import ImageWithFallback from "@/components/shared/image/ImageWithFallback";
 import PaginationSection from "@/components/shared/pagination/PaginationSection";
 import { Badge } from "@/components/ui/badge";
@@ -105,8 +106,7 @@ export default function OfferList({
                       {offer?.property?.propertyType}
                     </h3>
                     <p className="text-sm font-medium text-primary-gray line-clamp-1">
-                      {offer?.property?.streetAddress}, {offer?.property?.city},{" "}
-                      {offer?.property?.state},{" "}
+                      {formatListingAddress(offer?.property)}
                     </p>
                   </Link>
                   <div>

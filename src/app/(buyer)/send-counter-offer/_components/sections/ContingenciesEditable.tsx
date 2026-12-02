@@ -151,12 +151,10 @@ export function ContingenciesEditable({
                 />
               )}
             />
-            {/* <OriginalHint
-              value={formatDays(
-                originalValues.appraisalDays,
-                originalValues.appraisalContingency,
-              )}
-            /> */}
+            {/* Appraisal has no days field: "Yes" or "Waived". */}
+            <OriginalHint
+              value={formatDays(undefined, originalValues.appraisalContingency)}
+            />
           </div>
 
           {/* <FormField

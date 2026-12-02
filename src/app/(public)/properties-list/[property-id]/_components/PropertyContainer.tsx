@@ -12,6 +12,7 @@ import { IPropertyResponse } from "@/types";
 import { BasicPropertyDetails } from "./BasicPropertyDetails";
 import IncreaseViewsCount from "./IncreaseViewsCount";
 import moment from "moment";
+import { formatListingAddress } from "@/utils/formatListingAddress";
 
 export default function PropertyContainer({
   property,
@@ -23,6 +24,7 @@ export default function PropertyContainer({
     Boolean(openHouseDate) &&
     moment(openHouseDate).isValid() &&
     !moment(openHouseDate).isBefore(moment(), "day");
+  const address = formatListingAddress(property);
 
   return (
     <Container className="mt-12">
@@ -30,6 +32,7 @@ export default function PropertyContainer({
       <PropertyImages
         propertyImages={property?.photos}
         propertyType={property?.propertyType}
+        address={address}
       />
       <div className="grid lg:grid-cols-6 gap-6 mt-4">
         <div className="lg:col-span-4 space-y-6">
@@ -59,14 +62,8 @@ export default function PropertyContainer({
             status={property?.status}
             approvedDate={property?.approvedDate}
             image={property?.photos?.[0]}
-            listingLabel={`${property?.streetAddress}, ${property?.city}, ${property?.state}`}
-            propertyAddress={[
-              property?.streetAddress,
-              property?.city,
-              [property?.state, property?.zipCode].filter(Boolean).join(" "),
-            ]
-              .filter(Boolean)
-              .join(", ")}
+            listingLabel={address}
+            propertyAddress={address}
           />
           <AuthenticationRequired />
           {hasUpcomingOpenHouse && property.openHouse && (

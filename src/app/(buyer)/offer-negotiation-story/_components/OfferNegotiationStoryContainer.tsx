@@ -5,7 +5,8 @@ import { mapOfferHistoryToNegotiationEvents } from "./utils.data";
 import { useGetSingleOfferQuery } from "@/redux/api/offerApi";
 import Empty from "@/components/ui/empty-data";
 import { useAppSelector } from "@/redux/hooks";
-import { formatListingAddress, messageHref } from "@/utils/messageLink";
+import { formatListingAddress } from "@/utils/formatListingAddress";
+import { messageHref } from "@/utils/messageLink";
 
 export default function OfferNegotiationStoryContainer() {
   const offerId = useSearchParams().get("offer");

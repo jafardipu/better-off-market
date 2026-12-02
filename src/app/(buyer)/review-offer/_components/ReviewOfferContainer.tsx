@@ -17,6 +17,10 @@ import { useCreateOfferMutation } from "@/redux/api/offerApi";
 import { LoaderIcon } from "@/icons";
 import { toast } from "sonner";
 import { errorModification } from "@/lib/errors/errorModification";
+import {
+  formatPossession,
+  formatSellerPostClosingOccupancy,
+} from "@/app/(seller)/user/offers-received/[offer-id]/_components/offers-received/utils.offer-received";
 
 const getClosingCosts = (value: string) => {
   switch (value) {
@@ -110,7 +114,9 @@ export default function ReviewOfferContainer() {
             },
             agent: {
               name: offerData?.agentName ?? "",
+              brokerageName: offerData?.brokerageName ?? "",
               commission: offerData?.commission ?? "",
+              paidBy: offerData?.paidBy,
             },
             hasAgent: offerData?.hasAgent === "yes",
             personalProperty: {
@@ -122,8 +128,14 @@ export default function ReviewOfferContainer() {
               closingDate: moment(offerData?.closingDate).format(
                 "MM-DD-YYYY",
               ),
-              possession: offerData?.possession ?? "",
+              // Same wording as the offer detail pages.
+              possession: formatPossession(offerData?.possession),
+              sellerPostClosingOccupancy: formatSellerPostClosingOccupancy(
+                offerData?.possession,
+                offerData?.sellerPostClosingDays,
+              ),
             },
+            additionalTerms: offerData?.additionalTerms ?? "",
             documents: (draft?.supportingDocuments ?? []) as File[],
             notesToSeller: offerData?.notesToSeller ?? "",
           }}

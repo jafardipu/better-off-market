@@ -1,4 +1,5 @@
 "use client";
+import { formatListingAddress } from "@/utils/formatListingAddress";
 import { IOffer, IUser } from "@/types";
 import { MapPin } from "lucide-react";
 import Link from "next/link";
@@ -80,8 +81,7 @@ export default function OfferedCard({
         >
           <MapPin className="w-4 h-4" />
           <span className="text-sm line-clamp-1 ">
-            {data?.property?.streetAddress}, {data?.property?.city},{" "}
-            {data?.property?.state} {data?.property?.zipCode}
+            {formatListingAddress(data?.property)}
           </span>
         </Link>
 

@@ -81,6 +81,7 @@ export function SellerConcessionsEditable({
             control={control}
             name="sellerContribution"
             label="Seller contribution ($)"
+            originalValue={formatCurrency(originalValues.sellerContribution)}
           />
         </div>
       }

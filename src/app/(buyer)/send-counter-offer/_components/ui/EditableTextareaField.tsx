@@ -8,6 +8,7 @@ import {
 } from "@/components/ui/form";
 import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
+import { OriginalHint } from "./OriginalHint";
 
 interface EditableTextareaFieldProps<T extends FieldValues> {
   control: Control<T>;
@@ -16,6 +17,8 @@ interface EditableTextareaFieldProps<T extends FieldValues> {
   placeholder?: string;
   disabled?: boolean;
   className?: string;
+  /** The value being countered, shown as "Original: ..." under the input. */
+  originalValue?: string;
 }
 
 export function EditableTextareaField<T extends FieldValues>({
@@ -25,6 +28,7 @@ export function EditableTextareaField<T extends FieldValues>({
   placeholder,
   disabled,
   className,
+  originalValue,
 }: EditableTextareaFieldProps<T>) {
   return (
     <FormField
@@ -46,6 +50,9 @@ export function EditableTextareaField<T extends FieldValues>({
               )}
             />
           </FormControl>
+          {originalValue !== undefined ? (
+            <OriginalHint value={originalValue} />
+          ) : null}
           <FormMessage />
         </FormItem>
       )}

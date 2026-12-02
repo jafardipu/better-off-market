@@ -217,7 +217,7 @@ export default function Share({
 
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent
-          className="w-[min(100%-2rem,380px)] max-w-[380px] rounded-md border border-[#D8D8D8] bg-[#F3F3F3] p-0 shadow-xl overflow-hidden gap-0"
+          className="w-[min(100%-2rem,440px)] max-w-110 rounded-md border border-[#D8D8D8] bg-[#F3F3F3] p-0 shadow-xl overflow-hidden gap-0"
           showCloseButton={false}
           onClick={(e) => e.stopPropagation()}
         >
@@ -267,10 +267,11 @@ export default function Share({
               </div>
 
               <div className="min-w-0 flex-1 overflow-hidden">
-                <p className="block truncate text-[14px] font-semibold text-[#1B1B1B]">
+                {/* Full address and link: wrap instead of truncating. */}
+                <p className="text-[14px] font-semibold leading-snug text-[#1B1B1B] wrap-break-word">
                   {previewTitle}
                 </p>
-                <p className="mt-0.5 block truncate text-[11px] text-[#5A5A5A]">
+                <p className="mt-0.5 text-[11px] leading-snug text-[#5A5A5A] break-all">
                   {shareUrl || link}
                 </p>
               </div>

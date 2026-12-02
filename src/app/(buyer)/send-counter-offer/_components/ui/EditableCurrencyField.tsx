@@ -7,18 +7,22 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
+import { OriginalHint } from "./OriginalHint";
 import { blockNonDigitKeys, toWholeNumberText } from "@/utils/wholeNumberInput";
 
 interface EditableCurrencyFieldProps<T extends FieldValues> {
   control: Control<T>;
   name: FieldPath<T>;
   label: string;
+  /** The value being countered, shown as "Original: ..." under the input. */
+  originalValue?: string;
 }
 
 export function EditableCurrencyField<T extends FieldValues>({
   control,
   name,
   label,
+  originalValue,
 }: EditableCurrencyFieldProps<T>) {
   return (
     <FormField
@@ -49,6 +53,9 @@ export function EditableCurrencyField<T extends FieldValues>({
               />
             </div>
           </FormControl>
+          {originalValue !== undefined ? (
+            <OriginalHint value={originalValue} />
+          ) : null}
           <FormMessage />
         </FormItem>
       )}

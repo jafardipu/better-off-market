@@ -2,6 +2,7 @@ import DashboardPropertyCard from "@/components/shared/card/dashboard-property-c
 import PaginationSection from "@/components/shared/pagination/PaginationSection";
 import Empty from "@/components/ui/empty-data";
 import { IMetaData, IPropertyResponse } from "@/types";
+import { formatListingAddress } from "@/utils/formatListingAddress";
 
 export default function ListingList({
   properties,
@@ -26,7 +27,7 @@ export default function ListingList({
           status={property?.status}
           image={property?.photos?.[0]}
           type={property?.propertyType}
-          location={`${property?.streetAddress}, ${property?.city}, ${property?.state} ${property?.zipCode} `}
+          location={formatListingAddress(property)}
           price={property?.listingPrice}
           views={property?.totalViews}
           saved={property?.totalSaved}

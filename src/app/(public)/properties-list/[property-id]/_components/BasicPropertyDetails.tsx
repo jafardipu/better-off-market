@@ -1,3 +1,4 @@
+import { formatListingAddress } from "@/utils/formatListingAddress";
 import { priceFormatter } from "@/components/shared/utils/priceFormatter";
 import ReadMoreText from "@/components/shared/utils/ReadMoreText";
 import { statusColor } from "@/components/utils/status-color";
@@ -27,8 +28,7 @@ export function BasicPropertyDetails({ property }: PropertyListingProps) {
             <div className="flex  gap-1.5 text-primary-gray xl:text-2xl lg:text-xl md:text-lg">
               <MapPin size={22} className=" mt-1 shrink-0" />
               <p className=" ">
-                {property?.streetAddress}, {property?.city}, {property?.state}{" "}
-                {property?.zipCode}
+                {formatListingAddress(property)}
               </p>
             </div>
           </div>

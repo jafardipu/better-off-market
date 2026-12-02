@@ -4,11 +4,18 @@ import { IPropertyResponse } from "@/types";
 import { tagTypes } from "@/redux/tagTypes";
 import { apiGet } from "@/lib/api/fetcher";
 import { Metadata } from "next";
+import { formatListingAddress } from "@/utils/formatListingAddress";
 import Empty from "@/components/ui/empty-data";
 
 interface PageProps {
   params: Promise<{ "property-id": string }>;
 }
+
+// The seller manages the listing's status here, so always render the live
+// listing. A cached copy went stale whenever the status changed outside this
+// page (accepting an offer, the admin, the mobile app), showing "Active" and
+// "Mark Under Contract" on a listing that was already Under Contract.
+export const dynamic = "force-dynamic";
 
 async function getProperty(propertyId: string) {
   return apiGet<IApiSingleDataResponse<IPropertyResponse>>(
@@ -18,15 +25,6 @@ async function getProperty(propertyId: string) {
       tags: [tagTypes.property, `property-${propertyId}`],
     },
   );
-}
-
-export async function generateStaticParams() {
-  const properties = await apiGet<{ data: { _id: string }[] }>("/properties", {
-    withAuth: false,
-    tags: [tagTypes.property],
-  });
-
-  return properties?.data?.map((p) => ({ "property-id": p._id })) ?? [];
 }
 
 export async function generateMetadata({
@@ -42,13 +40,14 @@ export async function generateMetadata({
     };
   }
 
-  const { city, marketingDescription, streetAddress, listingPrice, photos } =
-    property?.data;
+  const { marketingDescription, listingPrice, photos } = property.data;
 
-  const metaTitle = `${city}, ${streetAddress}`;
+  const metaTitle = formatListingAddress(property.data) || "Property listing";
   const metaDescription =
     marketingDescription?.slice(0, 160) ||
-    `${city}, ${streetAddress} — $${listingPrice ?? "N/A"} in ${streetAddress ?? "Better Off Market"}`;
+    (listingPrice
+      ? `${metaTitle} — $${Number(listingPrice).toLocaleString("en-US")} on Better Off Market`
+      : `${metaTitle} on Better Off Market`);
 
   return {
     title: metaTitle,

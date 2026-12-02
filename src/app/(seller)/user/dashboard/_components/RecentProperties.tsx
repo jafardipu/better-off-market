@@ -4,6 +4,7 @@ import { PropertyListingCardSkeleton } from "@/components/skeleton/PropertyListi
 import Empty from "@/components/ui/empty-data";
 import { useGetMyListingsQuery } from "@/redux/api/propertiesApi";
 import { IMetaData, IPropertyResponse } from "@/types";
+import { formatListingAddress } from "@/utils/formatListingAddress";
 
 export default function RecentProperties() {
   const { data, isLoading } = useGetMyListingsQuery({ limit: 5 });
@@ -34,7 +35,7 @@ export default function RecentProperties() {
           status={property?.status}
           image={property?.photos?.[0]}
           type={property?.propertyType}
-          location={`${property?.streetAddress}, ${property?.city}, ${property?.state} ${property?.zipCode} `}
+          location={formatListingAddress(property)}
           price={property?.listingPrice}
           views={property?.totalViews}
           saved={property?.totalSaved}

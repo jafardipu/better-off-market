@@ -1,5 +1,6 @@
 "use client";
 
+import { formatListingAddress } from "@/utils/formatListingAddress";
 import ImageWithFallback from "@/components/shared/image/ImageWithFallback";
 import { Skeleton } from "@/components/ui/skeleton";
 import Empty from "@/components/ui/empty-data";
@@ -28,10 +29,7 @@ function RsvpCardSkeleton() {
 }
 
 function propertyAddress(rsvp: IOpenHouseRsvp) {
-  const property = rsvp.property;
-  return [property?.streetAddress, property?.city, [property?.state, property?.zipCode].filter(Boolean).join(" ")]
-    .filter(Boolean)
-    .join(", ");
+  return formatListingAddress(rsvp.property);
 }
 
 function personId(person?: IOpenHouseRsvpBuyer | string | null) {

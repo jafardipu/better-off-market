@@ -1,3 +1,4 @@
+import { formatListingAddress } from "@/utils/formatListingAddress";
 import { IPropertyResponse } from "@/types";
 import FavoriteIcon from "../favorite_icon/FavoriteIcon";
 import { cn } from "@/lib/utils";
@@ -127,7 +128,7 @@ export function PropertyCard({
 
         {/* Address */}
         <h3 className="xl:text-lg font-semibold text-primary-black line-clamp-1">
-          {streetAddress}, {city}, {state} {zipCode}
+          {formatListingAddress({ streetAddress, city, state, zipCode })}
         </h3>
 
         {/* Property Details */}

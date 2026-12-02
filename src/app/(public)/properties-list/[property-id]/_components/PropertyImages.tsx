@@ -10,10 +10,12 @@ import { useState } from "react";
 export default function PropertyImages({
   propertyImages,
   propertyType,
+  address,
 }: {
   propertyImages: string[];
   propertyType: string;
-
+  /** Full listing address, shown on the share dialog's preview card. */
+  address?: string;
 }) {
   const [previewImgIndex, setPreviewImgIndex] = useState(-1);
   const pathName = usePathname();
@@ -49,7 +51,7 @@ export default function PropertyImages({
                 title="Better Off Market listing"
                 link={pathName}
                 image={propertyImages?.[0]}
-                listingLabel={propertyType}
+                listingLabel={address || propertyType}
                 className="absolute right-3 top-3 bg-primary-color text-white z-50 cursor-pointer hover:bg-primary-color/80"
               />
             </div>
@@ -100,7 +102,7 @@ export default function PropertyImages({
                 title="Better Off Market listing"
                 link={pathName}
                 image={propertyImages?.[0]}
-                listingLabel={propertyType}
+                listingLabel={address || propertyType}
                 className="absolute right-4 top-4 bg-primary-color text-white z-999 cursor-pointer hover:bg-primary-color/80"
               />
             </div>

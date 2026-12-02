@@ -1,22 +1,3 @@
-import type { IPropertyResponse } from "@/types";
-
-type AddressParts = Pick<
-  IPropertyResponse,
-  "streetAddress" | "city" | "state" | "zipCode"
->;
-
-/** "123 Main St, Cincinnati, OH 45202" */
-export function formatListingAddress(property?: Partial<AddressParts> | null) {
-  if (!property) return "";
-  return [
-    property.streetAddress,
-    property.city,
-    [property.state, property.zipCode].filter(Boolean).join(" "),
-  ]
-    .filter(Boolean)
-    .join(", ");
-}
-
 /**
  * Link to a conversation with `userId`. With `property`, the first message
  * sent from that page carries the listing's address, so the seller knows
