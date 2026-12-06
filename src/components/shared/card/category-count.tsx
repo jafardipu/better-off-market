@@ -12,10 +12,11 @@ export default function CategoryCount({ title }: { title: string }) {
   const { data, isLoading } = useGetPropertyTypeCountsQuery(undefined);
 
   if (isLoading) return <Skeleton className="h-5 w-16" />;
+  const count = listingCount(title, data?.data);
   return (
     <p className="text-white/80 text-xs font-semibold ">
       {" "}
-      <CCountUp end={listingCount(title, data?.data)} /> listings
+      <CCountUp end={count} /> {count === 1 ? "listing" : "listings"}
     </p>
   );
 }

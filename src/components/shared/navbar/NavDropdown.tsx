@@ -53,10 +53,10 @@ export default function NavDropdown({
           "flex items-center gap-1.5 whitespace-nowrap rounded-full px-4 py-2 text-sm transition-colors cursor-pointer",
           isActive
             ? " text-white lg:text-black/80"
-            : "text-black lg:text-white/80",
+            : "text-black lg:text-white",
         )}
       >
-        <span className="z-10  lg:text-xs   xl:text-[15px] truncate">{displayLabel}</span>
+        <span className="z-10  lg:text-xs   xl:text-[15px] truncate lg:font-semibold">{displayLabel}</span>
         <span
           className={cn(
             "inline-block h-0 w-0 border-x-4 border-x-transparent border-t-[6px] border-t-current opacity-70 transition-transform duration-200",

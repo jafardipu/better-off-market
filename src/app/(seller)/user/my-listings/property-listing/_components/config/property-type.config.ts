@@ -36,25 +36,40 @@ export interface BasicInfoConfig {
   showParcelId: boolean;
   showBuyItNowPrice: boolean;
   showUtilities: boolean; // NEW
+  marketingDescriptionPlaceholder: string;
 }
+
+// Income properties also mention building financials; Residential and Land don't.
+const MARKETING_PLACEHOLDER_INCOME =
+  "Describe the key features, amenities, and unique selling points. This is where you can also provide building financials and comparable sales to support your listing price and/or ARV.";
+const MARKETING_PLACEHOLDER_DEFAULT =
+  "Describe the key features, amenities, and unique selling points. This is where you can also provide comparable sales to support your listing price and/or ARV.";
 
 export const BASIC_INFO_CONFIG: Record<PropertyType, BasicInfoConfig> = {
   Residential: {
     showParcelId: true,
     showBuyItNowPrice: false,
     showUtilities: false,
+    marketingDescriptionPlaceholder: MARKETING_PLACEHOLDER_DEFAULT,
   },
   "Multi-Family": {
     showParcelId: true,
     showBuyItNowPrice: false,
     showUtilities: false,
+    marketingDescriptionPlaceholder: MARKETING_PLACEHOLDER_INCOME,
   },
   Commercial: {
     showParcelId: true,
     showBuyItNowPrice: false,
     showUtilities: false,
+    marketingDescriptionPlaceholder: MARKETING_PLACEHOLDER_INCOME,
   },
-  Land: { showParcelId: true, showBuyItNowPrice: false, showUtilities: true },
+  Land: {
+    showParcelId: true,
+    showBuyItNowPrice: false,
+    showUtilities: true,
+    marketingDescriptionPlaceholder: MARKETING_PLACEHOLDER_DEFAULT,
+  },
 };
 
 const selectOpts = (values: string[]): SelectFieldOption[] =>

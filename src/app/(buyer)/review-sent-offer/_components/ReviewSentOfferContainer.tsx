@@ -58,7 +58,8 @@ export default function ReviewSentOfferContainer() {
     isBuyerAddedAuthorizedSigner,
   } = offer;
 
-  const propertyLabel = `${property.propertyType} — ${formatListingAddress(property, { withCounty: true })}`;
+  // Just the address (street, city, state ZIP): no property type or county.
+  const propertyLabel = formatListingAddress(property);
   const propertyAddress = formatListingAddress(property);
   const offersSubmittedCount = history.length;
 

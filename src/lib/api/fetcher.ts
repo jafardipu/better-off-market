@@ -17,13 +17,21 @@ interface ApiGetOptions {
   tags?: string[];
   timeoutMs?: number;
   withAuth?: boolean;
+  /** Pass "no-store" for data that must always be live (e.g. listing price). */
+  cache?: RequestCache;
 }
 
 export async function apiGet<T>(
   endpoint: string,
   options: ApiGetOptions = {},
 ): Promise<T | null> {
-  const { params, tags = [], timeoutMs = 15000, withAuth = true } = options;
+  const {
+    params,
+    tags = [],
+    timeoutMs = 15000,
+    withAuth = true,
+    cache,
+  } = options;
 
   const token = withAuth ? await getServerToken() : undefined;
   const queryString = buildQueryString(params);
@@ -41,6 +49,7 @@ export async function apiGet<T>(
         ...(token ? { Authorization: `Bearer ${token}` } : {}),
       },
       next: { tags },
+      ...(cache ? { cache } : {}),
       signal: controller.signal,
     });
 

@@ -5,8 +5,14 @@ import { Button } from "@/components/ui/button";
 import type { PropertyListingFormValues } from "@/lib/validations/property-listing.schema";
 import { CameraIcon, GripVertical, ImageIcon, ImagesIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
+import {
+  MAX_LISTING_PHOTOS,
+  MIN_LISTING_PHOTOS,
+} from "@/lib/validations/property-listing.schema";
+import { toast } from "sonner";
 
-const MIN_PHOTOS = 5;
+const MIN_PHOTOS = MIN_LISTING_PHOTOS;
+const MAX_PHOTOS = MAX_LISTING_PHOTOS;
 
 type PhotoItem = File | string;
 
@@ -124,7 +130,8 @@ export function PropertyPhotosSection() {
         </div>
 
         <span className="text-xs text-gray-400">
-          Minimum {MIN_PHOTOS} high-res photos required · Drag to reorder
+          Minimum {MIN_PHOTOS} high-res photos required; Maximum {MAX_PHOTOS}{" "}
+          · Drag to reorder
         </span>
       </div>
 
@@ -134,8 +141,19 @@ export function PropertyPhotosSection() {
         render={({ field }) => {
           const files = ((field.value ?? []) as PhotoItem[]) || [];
 
+          // Keep photos up to the maximum and tell the seller about the rest.
           const addFiles = (newFiles: FileList | File[]) => {
-            field.onChange([...files, ...Array.from(newFiles)]);
+            const incoming = Array.from(newFiles);
+            const room = Math.max(0, MAX_PHOTOS - files.length);
+            if (incoming.length > room) {
+              toast.error(
+                room === 0
+                  ? `You can upload a maximum of ${MAX_PHOTOS} photos.`
+                  : `You can upload a maximum of ${MAX_PHOTOS} photos. Only the first ${room} were added.`,
+              );
+            }
+            if (room === 0) return;
+            field.onChange([...files, ...incoming.slice(0, room)]);
           };
 
           const removeFile = (index: number) => {

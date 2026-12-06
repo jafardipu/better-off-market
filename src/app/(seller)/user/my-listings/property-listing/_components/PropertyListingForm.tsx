@@ -65,6 +65,7 @@ const EMPTY_LISTING_VALUES: Partial<PropertyListingFormValues> = {
   closingDate: "",
   photos: [],
   documents: [],
+  documentNames: [],
 };
 
 interface PropertyListingFormProps {

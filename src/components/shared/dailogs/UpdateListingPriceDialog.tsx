@@ -73,7 +73,7 @@ export function UpdateListingPriceDialog({
         },
       }).unwrap();
       onOpenChange(false);
-      await revalidateProperties();
+      await revalidateProperties(id);
       toast.success("Listing price updated successfully!");
     } catch (error) {
       const errorMessage = errorModification(error);

@@ -122,6 +122,7 @@ export function CountySelectorForListing({
           className={cn("transition-transform", isOpen ? "rotate-180" : "")}
         />
       </button>
+      {error && <p className="mt-1 text-xs text-red-500">{error}</p>}
 
       {/* Dropdown Modal */}
       {isOpen && (

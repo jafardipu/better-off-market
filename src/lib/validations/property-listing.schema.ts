@@ -5,6 +5,9 @@ import {
 } from "@/app/(seller)/user/my-listings/property-listing/_components/config/property-type.config";
 import { z } from "zod";
 
+export const MIN_LISTING_PHOTOS = 5;
+export const MAX_LISTING_PHOTOS = 100;
+
 const fileSchema = z
   .instanceof(File)
   .refine((f) => f.size <= 100 * 1024 * 1024, "File must be under 100MB");
@@ -118,8 +121,22 @@ export const propertyListingSchema = z
     // Files
     photos: z
       .array(fileOrUrlSchema)
-      .min(5, "At least 5 property photos required"),
+      .min(
+        MIN_LISTING_PHOTOS,
+        `At least ${MIN_LISTING_PHOTOS} property photos required`,
+      )
+      .max(
+        MAX_LISTING_PHOTOS,
+        `A maximum of ${MAX_LISTING_PHOTOS} property photos is allowed`,
+      ),
     documents: z.array(fileOrUrlSchema).optional(),
+    // Public name for each document, by the same index as `documents`. Blank
+    // means "use the file name". Buyers see this instead of the file name.
+    documentNames: z
+      .array(
+        z.string().trim().max(100, "Document name must be 100 characters or less"),
+      )
+      .optional(),
   })
   .superRefine((data, ctx) => {
     const config = BASIC_INFO_CONFIG[data.propertyType];

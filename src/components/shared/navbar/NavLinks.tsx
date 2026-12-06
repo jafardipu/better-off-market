@@ -20,7 +20,7 @@ export default function NavLinks({ link }: TProps) {
         "relative py-1.5 px-4 rounded-full transition-colors duration-300 text-center",
         isActive
           ? " text-white lg:text-black/80"
-          : "text-black lg:text-white/80",
+          : "text-black lg:text-white",
       )}
     >
       {isActive && (
@@ -30,7 +30,7 @@ export default function NavLinks({ link }: TProps) {
           transition={{ type: "spring", stiffness: 350, damping: 30 }}
         />
       )}
-      <span className="relative z-10 lg:text-xs   xl:text-[15px] truncate">{link.label}</span>
+      <span className="relative z-10 lg:text-xs   xl:text-[15px] truncate lg:font-semibold">{link.label}</span>
     </Link>
   );
 }

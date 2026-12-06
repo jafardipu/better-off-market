@@ -1,6 +1,11 @@
 import { tagTypes } from "../tagTypes";
 import { baseApi } from "./baseApi";
 
+// An offer change also changes the listing's offer count (My Listings,
+// dashboard recent listings: `property` tag) and the seller's dashboard
+// stats (`profile` tag), so refresh those too.
+const offerChangeTags = [tagTypes.offer, tagTypes.property, tagTypes.profile];
+
 const offerApi = baseApi.injectEndpoints({
   endpoints: (builder) => ({
     createOffer: builder.mutation({
@@ -9,7 +14,7 @@ const offerApi = baseApi.injectEndpoints({
         method: "POST",
         body: data,
       }),
-      invalidatesTags: [tagTypes.offer],
+      invalidatesTags: offerChangeTags,
     }),
     getMyOffers: builder.query({
       query: (params) => ({
@@ -24,7 +29,7 @@ const offerApi = baseApi.injectEndpoints({
         url: `/offers/${id}/withdraw`,
         method: "PATCH",
       }),
-      invalidatesTags: [tagTypes.offer],
+      invalidatesTags: offerChangeTags,
     }),
     getMyReceivedOffers: builder.query({
       query: (params) => ({
@@ -47,21 +52,21 @@ const offerApi = baseApi.injectEndpoints({
         method: "PATCH",
         body: data,
       }),
-      invalidatesTags: [tagTypes.offer],
+      invalidatesTags: offerChangeTags,
     }),
     acceptOffer: builder.mutation({
       query: (id) => ({
         url: `/offers/${id}/accept`,
         method: "PATCH",
       }),
-      invalidatesTags: [tagTypes.offer],
+      invalidatesTags: offerChangeTags,
     }),
     rejectOffer: builder.mutation({
       query: (id) => ({
         url: `/offers/${id}/reject`,
         method: "PATCH",
       }),
-      invalidatesTags: [tagTypes.offer],
+      invalidatesTags: offerChangeTags,
     }),
   }),
 });

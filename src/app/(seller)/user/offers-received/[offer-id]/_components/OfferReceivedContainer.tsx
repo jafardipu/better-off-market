@@ -81,7 +81,8 @@ export default function OfferReceivedContainer() {
   } = offer;
 
   const buyerName = buyer?.name;
-  const propertyLabel = `${property.propertyType} — ${formatListingAddress(property, { withCounty: true })}`;
+  // Just the address (street, city, state ZIP): no property type or county.
+  const propertyLabel = formatListingAddress(property);
   const offersSubmittedCount = history.length;
 
   const rounds = getOfferRounds(history, currentTerms, lastActionBy);

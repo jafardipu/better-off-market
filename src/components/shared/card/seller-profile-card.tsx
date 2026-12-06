@@ -59,7 +59,7 @@ export default function SellerProfileCard({
       {/* Bottom Section */}
       <div className="mt-4 flex items-center justify-between text-sm">
         <span className="text-gray-600">Member since {memberSince}</span>
-        <span className="font-semibold text-gray-900">{listings} listings</span>
+        <span className="font-semibold text-gray-900">{listings} {listings === 1 ? "listing" : "listings"}</span>
       </div>
 
       {/* View Profile Link */}

@@ -1,11 +1,22 @@
 "use client";
 
 import Link from "next/link";
+import type { MouseEvent } from "react";
 import { legalLinks, quickLinks } from "./footer.data";
 import logoImage from "@/assets/images/logo_blue.png";
 import Image from "next/image";
 import { GlobeIcon, UsersIcon } from "@/icons";
 import Container from "../container/Container";
+
+// Next only scrolls a new page into view when its top isn't already visible;
+// from the footer that check can fail (the footer stays on screen while the
+// next page or its loading skeleton renders), leaving the visitor at the
+// bottom. Jump to the top on click so every footer link opens at the top.
+// Skipped for Cmd/Ctrl/Shift-clicks, which open a new tab instead.
+const scrollToTop = (e: MouseEvent) => {
+  if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
+  window.scrollTo({ top: 0, behavior: "instant" });
+};
 
 export default function Footer() {
   return (
@@ -38,6 +49,7 @@ export default function Footer() {
                   <li key={idx}>
                     <Link
                       href={link.href}
+                      onClick={scrollToTop}
                       className=" transition-colors text-sm text-primary-gray font-medium"
                     >
                       {link.label}
@@ -57,6 +69,7 @@ export default function Footer() {
                   <li key={idx}>
                     <Link
                       href={link.href}
+                      onClick={scrollToTop}
                       className=" transition-colors text-sm text-primary-gray font-medium"
                     >
                       {link.label}
@@ -75,6 +88,7 @@ export default function Footer() {
                 <li>
                   <Link
                     href={"/contact-us"}
+                    onClick={scrollToTop}
                     className=" transition-colors text-sm text-primary-gray font-medium"
                   >
                     Contact Support

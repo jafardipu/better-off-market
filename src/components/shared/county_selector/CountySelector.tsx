@@ -1,5 +1,5 @@
 "use client";
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef, useEffect, useCallback } from "react";
 import { ChevronDown, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -28,6 +28,8 @@ export const COUNTY_DATA = {
   ],
 };
 
+const ALL_COUNTIES = Object.values(COUNTY_DATA).flat();
+
 interface CountySelectorProps {
   selectedCounties: string[];
   onCountiesChange: (counties: string[]) => void;
@@ -43,24 +45,44 @@ export function CountySelector({
   const [tempSelected, setTempSelected] = useState<string[]>(selectedCounties);
   const dropdownRef = useRef<HTMLDivElement>(null);
 
+  // Closing the dropdown in any way (Apply, the toggle, a click outside) keeps
+  // the ticked counties. They used to be kept only on Apply, so a click
+  // outside silently dropped them and the box stayed empty.
+  const latest = useRef({ isOpen, tempSelected, onCountiesChange });
+  useEffect(() => {
+    latest.current = { isOpen, tempSelected, onCountiesChange };
+  });
+
+  const open = () => {
+    setTempSelected(selectedCounties);
+    setIsOpen(true);
+  };
+  const closeAndApply = useCallback(() => {
+    const { isOpen: wasOpen, tempSelected: picked } = latest.current;
+    if (!wasOpen) return;
+    latest.current.onCountiesChange(picked);
+    setIsOpen(false);
+  }, []);
+
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
       if (
         dropdownRef.current &&
         !dropdownRef.current.contains(event.target as Node)
       ) {
-        setIsOpen(false);
+        closeAndApply();
       }
     }
 
     document.addEventListener("mousedown", handleClickOutside);
     return () => document.removeEventListener("mousedown", handleClickOutside);
-  }, []);
+  }, [closeAndApply]);
 
-  const handleApply = () => {
-    onCountiesChange(tempSelected);
-    setIsOpen(false);
-  };
+  const handleApply = closeAndApply;
+
+  const isAnyCounty =
+    selectedCounties.length > 0 &&
+    ALL_COUNTIES.every((county) => selectedCounties.includes(county));
 
   const handleClearAll = () => {
     setTempSelected([]);
@@ -77,7 +99,7 @@ export function CountySelector({
       {/* Selected Counties Display */}
       <button
         type="button"
-        onClick={() => setIsOpen(!isOpen)}
+        onClick={() => (isOpen ? closeAndApply() : open())}
         className={cn(
           "w-full px-5 py-2.5 rounded-full bg-white text-gray-700 border border-gray-300 flex items-center justify-between hover:border-gray-400 transition-colors ",
           className,
@@ -87,6 +109,22 @@ export function CountySelector({
           {selectedCounties.length === 0 ? (
             <span className="text-gray-400 text-sm lg:text-base line-clamp-1">
               Select counties...
+            </span>
+          ) : isAnyCounty ? (
+            <span className="inline-flex items-center gap-1 bg-[#E0EEFF] border border-[#00214C29] px-3 py-1 rounded-full text-sm whitespace-nowrap">
+              Any County
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onCountiesChange([]);
+                  setTempSelected([]);
+                }}
+                className="text-[#BA1A1A] hover:text-[#ff0909] cursor-pointer"
+                aria-label="Clear counties"
+              >
+                <X size={14} />
+              </button>
             </span>
           ) : (
             selectedCounties.map((county) => (
@@ -124,13 +162,12 @@ export function CountySelector({
             <label className="flex items-center gap-2.5 cursor-pointer">
               <input
                 type="checkbox"
-                checked={
-                  tempSelected.length ===
-                  Object.values(COUNTY_DATA).flat().length
-                }
+                checked={ALL_COUNTIES.every((county) =>
+                  tempSelected.includes(county),
+                )}
                 onChange={(e) => {
                   if (e.target.checked) {
-                    setTempSelected(Object.values(COUNTY_DATA).flat());
+                    setTempSelected(ALL_COUNTIES);
                   } else {
                     setTempSelected([]);
                   }

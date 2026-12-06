@@ -22,7 +22,9 @@ import { useAppSelector } from "@/redux/hooks";
 
 const navClassVariant = {
   colored: "bg-black text-primary-foreground",
-  transparent: " border border-white/20 bg-white/10 backdrop-blur-[6px]",
+  // Darker and less see-through than before (was bg-white/10), so the white
+  // links stay readable over light hero photos.
+  transparent: " border border-white/25 bg-black/45 backdrop-blur-md shadow-sm",
 };
 
 type TProps = {

@@ -57,7 +57,9 @@ export default function SubscriptionForm() {
             <CountySelector
               selectedCounties={counties}
               onCountiesChange={(newCounties) =>
-                setValue("counties", newCounties)
+                setValue("counties", newCounties, {
+                  shouldValidate: true,
+                })
               }
             />
             {errors.counties && (
@@ -74,7 +76,9 @@ export default function SubscriptionForm() {
             </label>
             <PropertyTypeSelector
               selectedTypes={propertyType ? [...propertyType] : []}
-              onTypesChange={(types) => setValue("propertyTypes", types)}
+              onTypesChange={(types) =>
+                setValue("propertyTypes", types, { shouldValidate: true })
+              }
             />
             {errors.propertyTypes && (
               <p className="text-red-300 text-sm mt-1">

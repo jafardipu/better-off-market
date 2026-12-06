@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef, useEffect, useCallback } from "react";
 import { ChevronDown, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -26,24 +26,44 @@ export function PropertyTypeSelector({
   const [tempSelected, setTempSelected] = useState<string[]>(selectedTypes);
   const dropdownRef = useRef<HTMLDivElement>(null);
 
+  // Closing the dropdown in any way (Apply, the toggle, a click outside) keeps
+  // the ticked types. They used to be kept only on Apply, so a click outside
+  // silently dropped them and the box stayed empty.
+  const latest = useRef({ isOpen, tempSelected, onTypesChange });
+  useEffect(() => {
+    latest.current = { isOpen, tempSelected, onTypesChange };
+  });
+
+  const open = () => {
+    setTempSelected(selectedTypes);
+    setIsOpen(true);
+  };
+  const closeAndApply = useCallback(() => {
+    const { isOpen: wasOpen, tempSelected: picked } = latest.current;
+    if (!wasOpen) return;
+    latest.current.onTypesChange(picked);
+    setIsOpen(false);
+  }, []);
+
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
       if (
         dropdownRef.current &&
         !dropdownRef.current.contains(event.target as Node)
       ) {
-        setIsOpen(false);
+        closeAndApply();
       }
     }
 
     document.addEventListener("mousedown", handleClickOutside);
     return () => document.removeEventListener("mousedown", handleClickOutside);
-  }, []);
+  }, [closeAndApply]);
 
-  const handleApply = () => {
-    onTypesChange(tempSelected);
-    setIsOpen(false);
-  };
+  const handleApply = closeAndApply;
+
+  const isAnyType =
+    selectedTypes.length > 0 &&
+    PROPERTY_TYPES.every((type) => selectedTypes.includes(type));
 
   const handleClearAll = () => {
     setTempSelected([]);
@@ -60,7 +80,7 @@ export function PropertyTypeSelector({
       {/* Selected Types Display */}
       <button
         type="button"
-        onClick={() => setIsOpen(!isOpen)}
+        onClick={() => (isOpen ? closeAndApply() : open())}
         className={cn(
           "w-full px-5 py-2.5 rounded-full bg-white text-gray-700 border border-gray-300 flex items-center justify-between hover:border-gray-400 transition-colors ",
           className,
@@ -70,6 +90,22 @@ export function PropertyTypeSelector({
           {selectedTypes.length === 0 ? (
             <span className="text-gray-400 text-sm lg:text-base line-clamp-1">
               Select property type...
+            </span>
+          ) : isAnyType ? (
+            <span className="inline-flex items-center gap-1 bg-[#E0EEFF] border border-[#00214C29] px-3 py-1 rounded-full text-sm whitespace-nowrap">
+              Any Type
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onTypesChange([]);
+                  setTempSelected([]);
+                }}
+                className="text-[#BA1A1A] hover:text-[#ff0909] cursor-pointer"
+                aria-label="Clear property types"
+              >
+                <X size={14} />
+              </button>
             </span>
           ) : (
             selectedTypes.map((type) => (
@@ -107,7 +143,9 @@ export function PropertyTypeSelector({
             <label className="flex items-center gap-2.5 cursor-pointer">
               <input
                 type="checkbox"
-                checked={tempSelected.length === PROPERTY_TYPES.length}
+                checked={PROPERTY_TYPES.every((type) =>
+                  tempSelected.includes(type),
+                )}
                 onChange={(e) => {
                   if (e.target.checked) {
                     setTempSelected(PROPERTY_TYPES);

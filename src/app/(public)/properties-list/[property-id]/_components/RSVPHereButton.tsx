@@ -44,7 +44,11 @@ export default function RSVPHereButton({
       if (isLoading) return;
       await createRSVP(id).unwrap();
       setJustSent(true);
-      toast.success("You have RSVP successfully confirmed!");
+      // Stays up longer than the 4s default so buyers have time to read it.
+      toast.success(
+        "Your RSVP has been confirmed. We have notified the seller.",
+        { duration: 7000 },
+      );
       setOpenRSVP(false);
     } catch (error) {
       const errorMessage = errorModification(error);
@@ -69,7 +73,7 @@ export default function RSVPHereButton({
         }}
         disabled={isOwnListing || alreadyInterested}
       >
-        {alreadyInterested ? "Already interested" : "RSVP Here"}
+        {alreadyInterested ? "RSVP Confirmed" : "RSVP Here"}
       </button>
       <AppDialog
         open={openRSVP}

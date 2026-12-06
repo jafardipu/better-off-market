@@ -44,6 +44,7 @@ export default function ListingPropertyDetails({
   );
   const [contractDialogOpen, setContractDialogOpen] = useState(false);
   const [soldConfirmOpen, setSoldConfirmOpen] = useState(false);
+  const [activeConfirmOpen, setActiveConfirmOpen] = useState(false);
 
   const isUnderContract = property?.status === "Under Contract";
   const showStatusActions = !hiddenStatus.includes(property?.status);
@@ -111,7 +112,7 @@ export default function ListingPropertyDetails({
         {showStatusActions && isUnderContract && (
           <>
             <Button
-              onClick={() => updateStatus("Active")}
+              onClick={() => setActiveConfirmOpen(true)}
               disabled={pendingStatus !== null}
               className={statusButtonClass}
             >
@@ -137,6 +138,31 @@ export default function ListingPropertyDetails({
         onOpenChange={setContractDialogOpen}
         onUpdated={refreshListing}
       />
+
+      {/* Going back to Active from Under Contract reopens the listing to
+          buyers, so confirm first. */}
+      <AlertDialog open={activeConfirmOpen} onOpenChange={setActiveConfirmOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle className="text-xl text-primary-black">
+              Are you sure you want to change the status back to Active?
+            </AlertDialogTitle>
+            <AlertDialogDescription className="text-primary-gray">
+              This property is currently Under Contract. Marking it Active
+              shows it to buyers as available again.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel className="cursor-pointer">Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={() => updateStatus("Active")}
+              className="bg-primary-color hover:bg-primary-color/90 text-white cursor-pointer"
+            >
+              Yes, mark as Active
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
 
       {/* Sold hides every status button afterwards, so the seller can't undo
           it from here — confirm before sending. */}

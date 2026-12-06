@@ -1,5 +1,5 @@
 /* eslint-disable no-unused-vars */
-import { configureStore } from "@reduxjs/toolkit";
+import { configureStore, createListenerMiddleware } from "@reduxjs/toolkit";
 import { setupListeners } from "@reduxjs/toolkit/query";
 import {
   FLUSH,
@@ -11,7 +11,7 @@ import {
   REGISTER,
   REHYDRATE,
 } from "redux-persist";
-import authSlice from "../redux/features/authSlice";
+import authSlice, { logout } from "../redux/features/authSlice";
 import offerDraftSlice from "../redux/features/offerDraftSlice";
 import createWebStorage from "redux-persist/lib/storage/createWebStorage";
 import { baseApi } from "./api/baseApi";
@@ -56,6 +56,16 @@ const offerDraftPersistConfig = {
   blacklist: ["supportingDocuments"],
 };
 
+// Drop every cached API response on logout, so the next user on this tab never
+// sees the previous user's data (or a listing price from before their login).
+const logoutListener = createListenerMiddleware();
+logoutListener.startListening({
+  actionCreator: logout,
+  effect: (_action, api) => {
+    api.dispatch(baseApi.util.resetApiState());
+  },
+});
+
 const persistedAuthReducer = persistReducer(authPersistConfig, authSlice);
 const persistedOfferDraftReducer = persistReducer(
   offerDraftPersistConfig,
@@ -84,7 +94,9 @@ export const store = configureStore({
         ],
         ignoredPaths: ["offerDraft.supportingDocuments"],
       },
-    }).concat(baseApi.middleware),
+    })
+      .prepend(logoutListener.middleware)
+      .concat(baseApi.middleware),
 });
 
 export type RootState = ReturnType<typeof store.getState>;

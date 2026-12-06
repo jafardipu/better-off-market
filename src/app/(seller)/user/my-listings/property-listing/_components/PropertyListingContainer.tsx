@@ -83,6 +83,9 @@ const mapPropertyToFormValues = (
   documents: Array.isArray(property?.documents)
     ? property.documents.map((doc: any) => doc?.url ?? doc?.name ?? "")
     : [],
+  documentNames: Array.isArray(property?.documents)
+    ? property.documents.map((doc: any) => doc?.name ?? "")
+    : [],
 });
 
 export default function PropertyListingContainer() {
@@ -141,14 +144,30 @@ export default function PropertyListingContainer() {
         }
       }
 
-      const uploadedDocuments = (values.documents ?? []).filter(
-        (file): file is File => file instanceof File,
-      );
-      const existingDocumentUrls = (values.documents ?? []).filter(
-        (doc): doc is string => typeof doc === "string" && Boolean(doc.trim()),
-      );
+      // Each document carries the public name the seller typed (blank = use
+      // the file name). Names travel in two arrays, by the same order as
+      // `documents` (existing URLs) and the uploaded "documents" files.
+      const uploadedDocuments: File[] = [];
+      const uploadedDocumentNames: string[] = [];
+      const existingDocumentUrls: string[] = [];
+      const documentNames: string[] = [];
+      (values.documents ?? []).forEach((doc, index) => {
+        const name = values.documentNames?.[index]?.trim() ?? "";
+        if (doc instanceof File) {
+          uploadedDocuments.push(doc);
+          uploadedDocumentNames.push(name);
+        } else if (typeof doc === "string" && doc.trim()) {
+          existingDocumentUrls.push(doc);
+          documentNames.push(name);
+        }
+      });
 
-      const { photos: _photos, documents: _documents, ...rest } = values;
+      const {
+        photos: _photos,
+        documents: _documents,
+        documentNames: _documentNames,
+        ...rest
+      } = values;
       formData.append(
         "data",
         JSON.stringify({
@@ -156,6 +175,8 @@ export default function PropertyListingContainer() {
           photos: existingPhotoUrls,
           photoOrder,
           documents: existingDocumentUrls,
+          documentNames,
+          uploadedDocumentNames,
         }),
       );
 

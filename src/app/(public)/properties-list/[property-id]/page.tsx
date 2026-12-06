@@ -12,10 +12,12 @@ interface PageProps {
   params: Promise<{ "property-id": string }>;
 }
 
-// Status and price changes call revalidateProperties(), but some happen where
-// that can't run (the admin dashboard, the mobile app, the API itself). Rebuild
-// at most once a minute so buyers never see a stale status for long.
-export const revalidate = 60;
+// Price and status must be live for every buyer the moment a seller changes
+// them. A pre-built (static/ISR) page was kept by the browser's router cache for
+// minutes and showed the old price until a hard refresh, so render on every
+// request and skip the fetch cache. (Used to be `revalidate = 60` plus
+// generateStaticParams.)
+export const dynamic = "force-dynamic";
 
 async function getProperty(propertyId: string) {
   return apiGet<IApiSingleDataResponse<IPropertyResponse>>(
@@ -23,17 +25,9 @@ async function getProperty(propertyId: string) {
     {
       withAuth: false,
       tags: [tagTypes.property, `property-${propertyId}`],
+      cache: "no-store",
     },
   );
-}
-
-export async function generateStaticParams() {
-  const properties = await apiGet<{ data: { _id: string }[] }>("/properties", {
-    withAuth: false,
-    tags: [tagTypes.property],
-  });
-
-  return properties?.data?.map((p) => ({ "property-id": p._id })) ?? [];
 }
 
 export async function generateMetadata({

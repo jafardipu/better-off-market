@@ -68,7 +68,9 @@ export function BasicInformationSection() {
           />
 
           <CountySelectorForListing
-            error={errors?.county?.message}
+            // countyType is set together with county; show its error too so
+            // a missing countyType never blocks Publish without a message.
+            error={errors?.county?.message ?? errors?.countyType?.message}
             selectedCounty={county}
             onCountyChange={(newCounty) => {
               setValue("county", newCounty?.county ?? "", {
@@ -135,7 +137,7 @@ export function BasicInformationSection() {
           label="Marketing Description"
           required
           rows={5}
-          placeholder="Describe the key features, amenities, and unique selling points. This is where you can also provide building financials and comparable sales to support your listing price and/or ARV."
+          placeholder={config.marketingDescriptionPlaceholder}
           registration={register("marketingDescription")}
           error={errors.marketingDescription?.message}
           className="h-28"
@@ -145,7 +147,7 @@ export function BasicInformationSection() {
           <TextareaField
             label="Utilities"
             rows={4}
-            placeholder="Public water, sewer, gas, and electric are located at the street."
+            placeholder="e.g. Public water, sewer, gas, and electric are located at the street."
             registration={register("utilities")}
             error={errors.utilities?.message}
           />

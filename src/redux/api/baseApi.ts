@@ -105,5 +105,12 @@ export const baseApi = createApi({
   baseQuery: baseQueryWithRefreshToken,
 
   tagTypes: tagTypesList,
+  // Listings change in other people's sessions (a seller's price update), so
+  // cached data must never be shown as current: refetch whenever a component
+  // mounts, the tab regains focus or the network comes back. Cached data still
+  // shows instantly while the refetch runs.
+  refetchOnMountOrArgChange: true,
+  refetchOnFocus: true,
+  refetchOnReconnect: true,
   endpoints: () => ({}),
 });

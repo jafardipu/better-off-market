@@ -24,7 +24,7 @@ export function OffersReceivedHeader({
           href={`/user/my-listings/${propertyId}`}
           className="hover:text-blue-800 hover:underline duration-200 ease-in-out "
         >
-          Offers received — on {propertyLabel}{" "}
+          {propertyLabel}
         </Link>
       </h1>
       <div className="mb-5 flex gap-3 items-center justify-between">
