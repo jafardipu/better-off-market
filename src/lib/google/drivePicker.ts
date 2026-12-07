@@ -101,13 +101,34 @@ export interface DrivePhoto {
   mimeType: string;
 }
 
-function showPicker(token: string, maxItems: number): Promise<DrivePhoto[]> {
+function showPicker(
+  token: string,
+  maxItems: number,
+  onOpen?: () => void,
+): Promise<DrivePhoto[]> {
   const { picker } = window.google;
   return new Promise((resolve) => {
-    const view = new picker.DocsView(picker.ViewId.DOCS_IMAGES)
+    // One tab per place photos can live. A DocsView with setEnableDrives(true)
+    // shows ONLY shared drives (Workspace team drives), so it must not be the
+    // only view, or photos in the seller's own My Drive never show.
+    const allPhotos = new picker.DocsView(picker.ViewId.DOCS_IMAGES)
+      .setLabel("All photos")
+      .setMode(picker.DocsViewMode.GRID);
+    const myDrive = new picker.DocsView(picker.ViewId.DOCS_IMAGES)
+      .setLabel("My Drive")
       .setIncludeFolders(true)
       .setSelectFolderEnabled(false)
+      .setParent("root")
+      .setMode(picker.DocsViewMode.GRID);
+    const sharedWithMe = new picker.DocsView(picker.ViewId.DOCS_IMAGES)
+      .setLabel("Shared with me")
+      .setOwnedByMe(false)
+      .setMode(picker.DocsViewMode.GRID);
+    const sharedDrives = new picker.DocsView(picker.ViewId.DOCS_IMAGES)
+      .setLabel("Shared drives")
       .setEnableDrives(true)
+      .setIncludeFolders(true)
+      .setSelectFolderEnabled(false)
       .setMode(picker.DocsViewMode.GRID);
 
     const builder = new picker.PickerBuilder()
@@ -115,13 +136,18 @@ function showPicker(token: string, maxItems: number): Promise<DrivePhoto[]> {
       .setOAuthToken(token)
       .setDeveloperKey(apiKey)
       .setTitle("Select property photos")
-      .addView(view)
+      .addView(allPhotos)
+      .addView(myDrive)
+      .addView(sharedWithMe)
+      .addView(sharedDrives)
       .enableFeature(picker.Feature.MULTISELECT_ENABLED)
       .enableFeature(picker.Feature.SUPPORT_DRIVES)
       .setMaxItems(maxItems)
       .setCallback((data: any) => {
         const action = data[picker.Response.ACTION];
-        if (action === picker.Action.PICKED) {
+        if (action === picker.Action.LOADED) {
+          onOpen?.();
+        } else if (action === picker.Action.PICKED) {
           const docs: any[] = data[picker.Response.DOCUMENTS] ?? [];
           resolve(
             docs.map((doc) => ({
@@ -140,13 +166,16 @@ function showPicker(token: string, maxItems: number): Promise<DrivePhoto[]> {
 }
 
 /** Sign in (if needed) and let the seller pick up to `maxItems` photos. */
-export async function pickDrivePhotos(maxItems: number): Promise<{
+export async function pickDrivePhotos(
+  maxItems: number,
+  onOpen?: () => void,
+): Promise<{
   token: string;
   photos: DrivePhoto[];
 }> {
   await preloadDrivePicker();
   const token = await getAccessToken();
-  const photos = await showPicker(token, maxItems);
+  const photos = await showPicker(token, maxItems, onOpen);
   return { token, photos };
 }
 

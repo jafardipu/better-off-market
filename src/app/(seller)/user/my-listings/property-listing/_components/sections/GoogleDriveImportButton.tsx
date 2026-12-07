@@ -74,7 +74,11 @@ export function GoogleDriveImportButton({
     setBusy(true);
     const toastId = toast.loading("Opening Google Drive…");
     try {
-      const { token, photos } = await pickDrivePhotos(room);
+      // Hide the "Opening…" toast once the picker is on screen; it would
+      // otherwise spin behind the picker the whole time the seller browses.
+      const { token, photos } = await pickDrivePhotos(room, () =>
+        toast.dismiss(toastId),
+      );
       if (photos.length === 0) {
         toast.dismiss(toastId);
         return;
