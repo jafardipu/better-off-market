@@ -10,9 +10,15 @@ import { PropertyTypeSelector } from "@/components/shared/property_selector/Prop
 import { useCreateGetInTouchMutation } from "@/redux/api/getInTouchApi";
 import { toast } from "sonner";
 import { errorModification } from "@/lib/errors/errorModification";
+import { useAppSelector } from "@/redux/hooks";
 
 export default function SubscriptionForm() {
   const [createGetInTouch, { isLoading }] = useCreateGetInTouchMutation();
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const user: any = useAppSelector((state) => state.auth.user);
+  // Prefill for logged-in users; the field stays editable.
+  const defaultFirstName = String(user?.name ?? "").trim().split(/\s+/)[0] ?? "";
+  const defaultEmail = String(user?.email ?? "");
 
   const {
     register,
@@ -24,7 +30,8 @@ export default function SubscriptionForm() {
   } = useForm<SubscriptionFormData>({
     resolver: zodResolver(subscriptionFormSchema as any),
     defaultValues: {
-      email: "",
+      firstName: defaultFirstName,
+      email: defaultEmail,
       counties: [],
       propertyTypes: [],
     },
@@ -36,8 +43,16 @@ export default function SubscriptionForm() {
   const onSubmit = async (data: SubscriptionFormData) => {
     try {
       await createGetInTouch(data).unwrap();
-      toast.success("Successfully subscribed!");
-      reset();
+      toast.success("You're subscribed!", {
+        description:
+          "We've emailed you a confirmation with a link to change your preferences anytime.",
+      });
+      reset({
+        firstName: defaultFirstName,
+        email: defaultEmail,
+        counties: [],
+        propertyTypes: [],
+      });
     } catch (error) {
       const errorMessage = errorModification(error);
       toast.error(errorMessage);
@@ -88,20 +103,42 @@ export default function SubscriptionForm() {
           </div>
         </div>
 
-        {/* Email Input */}
-        <div>
-          <label className="block text-sm font-medium mb-2 text-blue-100 uppercase">
-            Email
-          </label>
-          <input
-            type="email"
-            placeholder="you@email.com"
-            {...register("email")}
-            className="w-full  px-5 py-2.5 rounded-full bg-white text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-primary-color"
-          />
-          {errors.email && (
-            <p className="text-red-300 text-sm mt-1">{errors.email.message}</p>
-          )}
+        {/* First name + Email */}
+        <div className="grid md:grid-cols-2 gap-2">
+          <div>
+            <label className="block text-sm font-medium mb-2 text-blue-100 uppercase">
+              First Name
+            </label>
+            <input
+              type="text"
+              autoComplete="given-name"
+              placeholder="First name"
+              {...register("firstName")}
+              className="w-full  px-5 py-2.5 rounded-full bg-white text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-primary-color"
+            />
+            {errors.firstName && (
+              <p className="text-red-300 text-sm mt-1">
+                {errors.firstName.message}
+              </p>
+            )}
+          </div>
+          <div>
+            <label className="block text-sm font-medium mb-2 text-blue-100 uppercase">
+              Email
+            </label>
+            <input
+              type="email"
+              autoComplete="email"
+              placeholder="you@email.com"
+              {...register("email")}
+              className="w-full  px-5 py-2.5 rounded-full bg-white text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-primary-color"
+            />
+            {errors.email && (
+              <p className="text-red-300 text-sm mt-1">
+                {errors.email.message}
+              </p>
+            )}
+          </div>
         </div>
 
         {/* Submit Button */}
@@ -118,6 +155,10 @@ export default function SubscriptionForm() {
             "Subscribe"
           )}
         </button>
+        <p className="text-xs text-blue-100 text-center">
+          Already subscribed? Use the &ldquo;Manage preferences&rdquo; link in
+          your confirmation email to change or cancel your alerts.
+        </p>
       </form>
     </div>
   );

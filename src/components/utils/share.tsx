@@ -55,7 +55,7 @@ function WhatsAppIcon({ size = 28 }: { size?: number }) {
 }
 
 const DEFAULT_MESSAGE =
-  "Check out this property listing on Better Off Market:";
+  "Check out this property listing on BetterOffMarket:";
 
 export default function Share({
   className,

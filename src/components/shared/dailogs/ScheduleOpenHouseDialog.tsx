@@ -28,12 +28,20 @@ import { toast } from "sonner";
 import { IOpenHouse } from "@/types";
 import { revalidateProperties } from "@/lib/actions/revalidate";
 import { formatDateUS, formatTimeUS } from "@/utils/formatDateUS";
+import { TIME_24H, TimeField } from "@/components/shared/time_field/TimeField";
 
 const scheduleOpenHouseSchema = z
   .object({
     date: z.string().min(1, "Date is required"),
-    startTime: z.string().min(1, "Start time is required"),
-    endTime: z.string().min(1, "End time is required"),
+    // Typed times are free text; TimeField stores "HH:mm" once it can read one.
+    startTime: z
+      .string()
+      .min(1, "Start time is required")
+      .regex(TIME_24H, "Enter a time like 12:00 PM"),
+    endTime: z
+      .string()
+      .min(1, "End time is required")
+      .regex(TIME_24H, "Enter a time like 2:00 PM"),
   })
   .refine((data) => data.endTime > data.startTime, {
     message: "End time must be after start time",
@@ -163,18 +171,14 @@ export function ScheduleOpenHouseDialog({
                         Start Time
                       </FormLabel>
                       <FormControl>
-                        <div className="relative">
-                          {/* <Clock className="absolute left-3.5 top-1/2 -translate-y-1/2 size-4 text-primary-black" /> */}
-                          <Input
-                            {...field}
-                            type="time"
-                            className={maskedPickerClass}
-                          />
-                          <PickerValue
-                            value={formatTimeUS(field.value)}
-                            placeholder="h:mm AM"
-                          />
-                        </div>
+                        <TimeField
+                          name={field.name}
+                          value={field.value}
+                          onChange={field.onChange}
+                          onBlur={field.onBlur}
+                          placeholder="e.g., 12:00 PM"
+                          className="border-[#F3B896] focus-visible:border-[#1F4E8B] focus-visible:ring-[#1F4E8B]/20 py-5"
+                        />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -190,18 +194,14 @@ export function ScheduleOpenHouseDialog({
                         End Time
                       </FormLabel>
                       <FormControl>
-                        <div className="relative">
-                          {/* <Clock className="absolute left-3.5 top-1/2 -translate-y-1/2 size-4 text-primary-black" /> */}
-                          <Input
-                            {...field}
-                            type="time"
-                            className={maskedPickerClass}
-                          />
-                          <PickerValue
-                            value={formatTimeUS(field.value)}
-                            placeholder="h:mm AM"
-                          />
-                        </div>
+                        <TimeField
+                          name={field.name}
+                          value={field.value}
+                          onChange={field.onChange}
+                          onBlur={field.onBlur}
+                          placeholder="e.g., 2:00 PM"
+                          className="border-[#F3B896] focus-visible:border-[#1F4E8B] focus-visible:ring-[#1F4E8B]/20 py-5"
+                        />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -209,7 +209,7 @@ export function ScheduleOpenHouseDialog({
                 />
               </div>
 
-              {date && startTime && endTime ? (
+              {date && TIME_24H.test(startTime) && TIME_24H.test(endTime) ? (
                 <p className="text-sm font-medium text-primary-black">
                   {formatDateUS(date)} · {formatTimeUS(startTime)} -{" "}
                   {formatTimeUS(endTime)}

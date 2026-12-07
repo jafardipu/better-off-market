@@ -108,9 +108,14 @@ export default function FilterOptions({
 
   // "filters" = applied state, always in sync with the URL — edited
   // directly by the DESKTOP panel (auto-apply, no button needed).
-  const [filters, setFilters] = useState<FilterState>(() =>
-    readFiltersFromParams(searchParams),
-  );
+  // The map (horizontal layout) has no County filter: the map draws no
+  // county borders, so the client asked for it to be removed there.
+  const showCounty = layout !== "horizontal";
+
+  const [filters, setFilters] = useState<FilterState>(() => {
+    const fromUrl = readFiltersFromParams(searchParams);
+    return showCounty ? fromUrl : { ...fromUrl, counties: [] };
+  });
 
   // "draftFilters" = local-only state used ONLY inside the mobile Sheet.
   // Edits here don't touch the URL until "Apply Filters" is clicked.
@@ -422,7 +427,12 @@ export default function FilterOptions({
             </SheetTitle>
           </SheetHeader>
           <div className="mt-4 px-4 pb-6 flex-1">
-            <CountyField value={draftFilters} onChange={draftCountiesChange} />
+            {showCounty && (
+              <CountyField
+                value={draftFilters}
+                onChange={draftCountiesChange}
+              />
+            )}
             <PropertyTypeField
               value={draftFilters}
               onToggle={draftTogglePropertyType}
@@ -457,18 +467,6 @@ export default function FilterOptions({
           className="hidden w-full border-none bg-[#E9E9E9] px-4 pt-4 pb-1 lg:block"
         >
           <div className="flex flex-col gap-2 md:flex-row md:items-start">
-            {/* County */}
-            <div className="flex-1 min-w-0">
-              <label className="mb-2 block text-xs font-semibold text-text-primary-gray uppercase tracking-wider">
-                County
-              </label>
-              <CountySelector
-                selectedCounties={filters.counties}
-                onCountiesChange={desktopCountiesChange}
-                className="border-none rounded-lg bg-[#F3F4F6]"
-              />
-            </div>
-
             {/* Property Type */}
             <div className="relative flex-1 min-w-0">
               <label className="mb-2 block text-xs font-semibold text-text-primary-gray uppercase tracking-wider">
@@ -528,8 +526,8 @@ export default function FilterOptions({
               )}
             </div>
 
-            {/* Price */}
-            <div className="relative flex-1 min-w-0">
+            {/* Price: wider than the other columns so both boxes have room */}
+            <div className="relative flex-[1.6] min-w-0">
               <PriceRangeField
                 minPrice={filters.minPrice}
                 maxPrice={filters.maxPrice}

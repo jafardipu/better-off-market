@@ -78,8 +78,8 @@ export default function RSVPHereButton({
       <AppDialog
         open={openRSVP}
         onOpenChange={setOpenRSVP}
-        title="RSVP Here"
-        description="You are about to RSVP here. Are you sure you want to continue?"
+        title="Open House RSVP"
+        description="You are about to RSVP for this Open House. Are you sure you want to continue?"
         actions={[
           {
             label: "Cancel",

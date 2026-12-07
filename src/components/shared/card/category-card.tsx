@@ -1,3 +1,5 @@
+"use client";
+
 import { ICategory } from "@/types";
 import Image from "next/image";
 import CCountUp from "../utils/CCountUp";
@@ -8,7 +10,11 @@ export default function CategoryCard({ category }: { category: ICategory }) {
   const { image, title, listingCount } = category;
   return (
     <Link
-      href={`/properties-list?propertyType=${title}`}
+      href={`/properties-list?propertyType=${encodeURIComponent(title)}`}
+      // The categories sit low on the home page, and Next kept that scroll
+      // position, so Browse Properties opened at the bottom. Jump to the
+      // top first so the new page starts at its banner.
+      onClick={() => window.scrollTo({ top: 0, behavior: "instant" })}
       className="relative w-full max-h-64 rounded-lg overflow-hidden group "
     >
       <Image

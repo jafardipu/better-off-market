@@ -10,6 +10,8 @@ import {
   MIN_LISTING_PHOTOS,
 } from "@/lib/validations/property-listing.schema";
 import { toast } from "sonner";
+import { GoogleDriveImportButton } from "./GoogleDriveImportButton";
+import { isDrivePickerConfigured } from "@/lib/google/drivePicker";
 
 const MIN_PHOTOS = MIN_LISTING_PHOTOS;
 const MAX_PHOTOS = MAX_LISTING_PHOTOS;
@@ -174,8 +176,19 @@ export function PropertyPhotosSection() {
               <label
                 onDrop={(e) => {
                   e.preventDefault();
-                  if (e.dataTransfer.files?.length)
+                  if (e.dataTransfer.files?.length) {
                     addFiles(e.dataTransfer.files);
+                    return;
+                  }
+                  // Dragging from a Google Drive (or other website) tab
+                  // drops a link, not the photo file.
+                  if (e.dataTransfer.types.includes("text/uri-list")) {
+                    toast.error("That's a link, not a photo file.", {
+                      description: isDrivePickerConfigured
+                        ? "To add photos from Google Drive, use the “Import from Google Drive” button."
+                        : "Download the photos to your computer first, then drag them here.",
+                    });
+                  }
                 }}
                 onDragOver={(e) => e.preventDefault()}
                 className="flex cursor-pointer flex-col items-center justify-center rounded-lg border-2 border-dashed border-[#004AC64D] bg-[#004AC60D] px-4 py-10 text-center"
@@ -205,6 +218,18 @@ export function PropertyPhotosSection() {
                   }}
                 />
               </label>
+
+              {isDrivePickerConfigured && (
+                <div className="mt-3 flex flex-col items-center gap-2">
+                  <span className="text-xs text-[#737686]">
+                    Photos in Google Drive?
+                  </span>
+                  <GoogleDriveImportButton
+                    room={Math.max(0, MAX_PHOTOS - files.length)}
+                    onFiles={addFiles}
+                  />
+                </div>
+              )}
 
               {files.length > 0 && (
                 <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">

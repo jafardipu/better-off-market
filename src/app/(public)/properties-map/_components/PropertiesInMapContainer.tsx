@@ -17,8 +17,12 @@ export default function PropertiesInMapContainer({
   searchParams: SearchParams;
 }) {
   const [selectedProperty, setSelectedProperty] = useState<any>();
+  // The map has no County filter, so ignore a county carried over in the
+  // URL (e.g. from Browse List); otherwise it would filter out of sight.
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  const { county: _county, ...mapParams } = searchParams;
   const { data, isLoading } = useGetPropertiesForWebQuery({
-    ...searchParams,
+    ...mapParams,
     limit: 1000,
   });
 
