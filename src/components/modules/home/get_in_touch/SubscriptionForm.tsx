@@ -17,7 +17,6 @@ export default function SubscriptionForm() {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const user: any = useAppSelector((state) => state.auth.user);
   // Prefill for logged-in users; the field stays editable.
-  const defaultFirstName = String(user?.name ?? "").trim().split(/\s+/)[0] ?? "";
   const defaultEmail = String(user?.email ?? "");
 
   const {
@@ -30,7 +29,6 @@ export default function SubscriptionForm() {
   } = useForm<SubscriptionFormData>({
     resolver: zodResolver(subscriptionFormSchema as any),
     defaultValues: {
-      firstName: defaultFirstName,
       email: defaultEmail,
       counties: [],
       propertyTypes: [],
@@ -48,7 +46,6 @@ export default function SubscriptionForm() {
           "We've emailed you a confirmation with a link to change your preferences anytime.",
       });
       reset({
-        firstName: defaultFirstName,
         email: defaultEmail,
         counties: [],
         propertyTypes: [],
@@ -103,25 +100,8 @@ export default function SubscriptionForm() {
           </div>
         </div>
 
-        {/* First name + Email */}
-        <div className="grid md:grid-cols-2 gap-2">
-          <div>
-            <label className="block text-sm font-medium mb-2 text-blue-100 uppercase">
-              First Name
-            </label>
-            <input
-              type="text"
-              autoComplete="given-name"
-              placeholder="First name"
-              {...register("firstName")}
-              className="w-full  px-5 py-2.5 rounded-full bg-white text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-primary-color"
-            />
-            {errors.firstName && (
-              <p className="text-red-300 text-sm mt-1">
-                {errors.firstName.message}
-              </p>
-            )}
-          </div>
+        {/* Email */}
+        <div>
           <div>
             <label className="block text-sm font-medium mb-2 text-blue-100 uppercase">
               Email

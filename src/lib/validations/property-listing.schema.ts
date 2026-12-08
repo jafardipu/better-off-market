@@ -1,3 +1,4 @@
+import { streetHasCityStateZip } from "@/utils/formatListingAddress";
 import {
   BASIC_INFO_CONFIG,
   PROPERTY_SPECIFICATIONS_CONFIG,
@@ -139,6 +140,16 @@ export const propertyListingSchema = z
       .optional(),
   })
   .superRefine((data, ctx) => {
+    // The street field is free text; a pasted full address would show the
+    // city, state and ZIP twice on the listing.
+    if (streetHasCityStateZip(data.streetAddress, data)) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["streetAddress"],
+        message:
+          "Enter only the street (e.g. 123 Main St). City, state and ZIP go in their own fields.",
+      });
+    }
     const config = BASIC_INFO_CONFIG[data.propertyType];
     const specificationFields = PROPERTY_SPECIFICATIONS_CONFIG[
       data.propertyType

@@ -3,6 +3,7 @@ import Header from "./_components/Header";
 import Stats from "./_components/Stats";
 import MissionSection from "./_components/MissionSection";
 import HowItWorks from "./_components/HowItWorks";
+import FeesSection from "./_components/FeesSection";
 
 export const metadata = {
   title: "About us",
@@ -19,6 +20,7 @@ export default function page() {
         <MissionSection />
       </div>
       <HowItWorks />
+      <FeesSection />
     </div>
   );
 }

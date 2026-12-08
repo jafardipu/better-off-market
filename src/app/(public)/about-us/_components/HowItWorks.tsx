@@ -26,7 +26,7 @@ export default function HowItWorks() {
   ];
 
   return (
-    <section className="w-full bg-primary-color py-12 px-4 sm:py-16 sm:px-6 lg:py-20 lg:px-8 xl:translate-y-24 translate-y-20">
+    <section className="w-full bg-primary-color py-12 px-4 sm:py-16 sm:px-6 lg:py-20 lg:px-8">
       <Container className="">
         {/* Header */}
         <motion.div
