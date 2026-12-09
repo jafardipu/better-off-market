@@ -275,7 +275,7 @@ export const PROPERTY_SPECIFICATIONS_CONFIG: Record<PropertyType, SpecRow[]> = {
       fields: [
         {
           name: "lotSize",
-          label: "Lot Size",
+          label: "Lot Size (Acres)",
           type: "number",
           placeholder: "e.g. 5.2",
           className: "sm:col-span-1 lg:col-span-2",
@@ -296,13 +296,10 @@ export const PROPERTY_SPECIFICATIONS_CONFIG: Record<PropertyType, SpecRow[]> = {
     },
     {
       fields: [
-        {
-          name: "lotSizeUnit",
-          label: "Lot Size (Acres)",
-          type: "text",
-          placeholder: "e.g. 5.2 Acres",
-          className: "sm:col-span-1 lg:col-span-2",
-        },
+        // A second, free-text "Lot Size (Acres)" field (lotSizeUnit) used to
+        // sit here next to lotSize; removed (client request). Older Land
+        // listings may still have lotSizeUnit saved: the edit form copies it
+        // into lotSize, and the listing page falls back to it.
         {
           name: "zoning",
           label: "Zoning",

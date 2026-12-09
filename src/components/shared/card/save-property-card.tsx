@@ -110,11 +110,11 @@ export function SavePropertyCard({
           <p className="xl:text-xl text-lg font-bold text-[#1F4E8B]">
             {priceFormatter.format(listingPrice)}
 
-            {arv && (
+            {arv ? (
               <span className={cn("text-primary-gray  font-medium ml-2")}>
                 (ARV: {priceFormatter.format(arv)})
               </span>
-            )}
+            ) : null}
           </p>
         </div>
 

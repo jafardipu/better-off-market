@@ -50,10 +50,10 @@ const mapPropertyToFormValues = (
   parcelIds: property?.parcelIds ?? "",
   listingPrice: property?.listingPrice ?? 0,
   buyItNowPrice: property?.buyItNowPrice ?? undefined,
-  arv: property?.arv ?? undefined,
+  arv: property?.arv || undefined, // 0 = never entered (older saves)
   marketingDescription: property?.marketingDescription ?? "",
   utilities: property?.utilities ?? undefined,
-  specifications: property?.specifications ?? {},
+  specifications: withLotSizeFromUnit(property?.specifications ?? {}),
   roofMaterial: property?.roofMaterial ?? undefined,
   roofAge: property?.roofAge ?? undefined,
   heatingSystem: property?.heatingSystem ?? undefined,
@@ -222,4 +222,20 @@ export default function PropertyListingContainer() {
       />
     </div>
   );
+}
+
+// Older Land listings saved the lot size in the removed free-text field
+// lotSizeUnit ("5.2 Acres"). Copy its number into lotSize when lotSize is
+// empty, so editing such a listing doesn't show a blank Lot Size.
+function withLotSizeFromUnit(
+  specifications: Record<string, string | number>,
+): Record<string, string | number> {
+  const { lotSize, lotSizeUnit } = specifications;
+  if ((lotSize !== undefined && lotSize !== "") || !lotSizeUnit) {
+    return specifications;
+  }
+  const acres = parseFloat(String(lotSizeUnit).replace(/,/g, ""));
+  return Number.isFinite(acres)
+    ? { ...specifications, lotSize: acres }
+    : specifications;
 }

@@ -64,7 +64,12 @@ export const propertyListingSchema = z
       .number({ error: "Enter a valid amount" })
       .positive("Listing price is required"),
     buyItNowPrice: z.coerce.number().optional(),
-    arv: z.coerce.number().optional(),
+    // Blank stays blank: z.coerce.number() alone turns "" into 0, which
+    // saved ARV as 0 and showed "(ARV: $0)" on the listing.
+    arv: z.preprocess(
+      (value) => (value === "" || value === null ? undefined : value),
+      z.coerce.number().min(0, "ARV cannot be negative").optional(),
+    ),
     marketingDescription: z
       .string()
       .min(1, "Marketing description is required")

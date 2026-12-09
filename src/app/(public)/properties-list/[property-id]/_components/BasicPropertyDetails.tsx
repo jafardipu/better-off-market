@@ -52,9 +52,12 @@ export function BasicPropertyDetails({ property }: PropertyListingProps) {
           <div className="flex flex-wrap items-center justify-between gap-3">
             <p className="text-xl md:text-2xl font-bold text-[#1F4E8B]">
               {priceFormatter.format(property?.listingPrice)}{" "}
-              <span className="text-xl md:text-2xl font-normal text-primary-gray scroll-pl-2.5">
-                (ARV : {priceFormatter.format(property?.arv as number)})
-              </span>
+              {/* ARV is optional; hide it when blank (older listings saved 0). */}
+              {property?.arv ? (
+                <span className="text-xl md:text-2xl font-normal text-primary-gray scroll-pl-2.5">
+                  (ARV : {priceFormatter.format(property.arv)})
+                </span>
+              ) : null}
             </p>
 
             {property?.ownership === "own" ? (
@@ -90,7 +93,8 @@ export function BasicPropertyDetails({ property }: PropertyListingProps) {
         {/* <div className="h-px bg-gray-200 mb-6 mt-2" /> */}
 
         {/* Property Details Grid */}
-        {propertySpecs?.length && (
+        {/* `length > 0`, not `length &&`: an empty list rendered a literal "0". */}
+        {propertySpecs?.length > 0 && (
           <div className="flex justify-between items-center flex-wrap gap-6 mb-8 lg:mt-5 mt-4 rounded-md shadow-[0_10px_30px_0_rgba(15,23,42,0.05)] lg:p-6 p-4 bg-white border border-[#EFEAE8]">
             {propertySpecs?.map(
               ({ icon: Icon, value, suffix, label }, index) => (

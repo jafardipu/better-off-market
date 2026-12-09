@@ -26,7 +26,27 @@ function formatSqFt(value: unknown) {
   return groupedNumber.format(amount);
 }
 
+/** Blank, or 0 from a field the seller left empty: nothing to show. */
+function isBlankSpecValue(value: unknown) {
+  if (value === undefined || value === null) return true;
+  const text = String(value).trim().replace(/[$,]/g, "");
+  return text === "" || Number(text) === 0;
+}
+
+/**
+ * The highlight items (beds, baths, sq ft, lot size…) for a listing. Items the
+ * seller left blank are dropped, so a listing with none returns [] and shows
+ * no empty or "0" highlights.
+ */
 export const handlePropertiesSpecifications = (
+  propertyType: string,
+  specifications: any,
+) =>
+  buildPropertySpecifications(propertyType, specifications).filter(
+    (item) => !isBlankSpecValue(item.value),
+  );
+
+const buildPropertySpecifications = (
   propertyType: string,
   specifications: any,
 ) => {

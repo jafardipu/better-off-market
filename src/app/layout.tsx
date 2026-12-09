@@ -17,7 +17,7 @@ const plusJakartaSans = Plus_Jakarta_Sans({
 
 const SHARE_TITLE = "The Place for Off-Market Real Estate";
 const SHARE_DESCRIPTION =
-  "Find off-market properties and make offers directly on Better Off Market.";
+  "Find off-market properties and make offers directly on BetterOffMarket.";
 
 export const metadata: Metadata = {
   // Makes the share image URL absolute; previews need a full URL.
