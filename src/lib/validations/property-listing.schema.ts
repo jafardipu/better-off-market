@@ -28,6 +28,19 @@ const locationSchema = z.object(
   },
 );
 
+// Age of a major component in whole years: 0 means "New", blank means the
+// seller didn't give one. Plain z.coerce.number() turned a blank box into 0,
+// which showed "(0 years old)" on the listing.
+const componentAge = z.preprocess(
+  (value) =>
+    value === "" || value === null || value === undefined ? undefined : value,
+  z.coerce
+    .number()
+    .int("Enter whole years")
+    .min(0, "Age cannot be negative")
+    .optional(),
+);
+
 export const propertyListingSchema = z
   .object({
     propertyType: z.enum(PROPERTY_TYPES, {
@@ -89,13 +102,13 @@ export const propertyListingSchema = z
 
     // Major Components & Ages
     roofMaterial: z.string().optional(),
-    roofAge: z.coerce.number().min(0, "Age cannot be negative").optional(),
+    roofAge: componentAge,
     heatingSystem: z.string().optional(),
-    heatingAge: z.coerce.number().min(0, "Age cannot be negative").optional(),
+    heatingAge: componentAge,
     cooling: z.string().optional(),
-    coolingAge: z.coerce.number().min(0, "Age cannot be negative").optional(),
+    coolingAge: componentAge,
     waterHeating: z.string().optional(),
-    waterHeatingAge: z.coerce.number().min(0, "Age cannot be negative").optional(),
+    waterHeatingAge: componentAge,
     water: z.string().optional(),
     sewer: z.string().optional(),
     foundation: z.string().optional(),

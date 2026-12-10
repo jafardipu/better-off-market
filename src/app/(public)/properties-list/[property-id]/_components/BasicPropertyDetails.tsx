@@ -1,4 +1,5 @@
 import { formatListingAddress } from "@/utils/formatListingAddress";
+import { getPriceDrop } from "@/utils/priceDrop";
 import { priceFormatter } from "@/components/shared/utils/priceFormatter";
 import ReadMoreText from "@/components/shared/utils/ReadMoreText";
 import { statusColor } from "@/components/utils/status-color";
@@ -12,6 +13,10 @@ interface PropertyListingProps {
 }
 
 export function BasicPropertyDetails({ property }: PropertyListingProps) {
+  const priceDrop = getPriceDrop(
+    property?.listingPrice,
+    property?.oldListingPrice,
+  );
   const propertySpecs = handlePropertiesSpecifications(
     property?.propertyType,
     property?.specifications,
@@ -71,22 +76,20 @@ export function BasicPropertyDetails({ property }: PropertyListingProps) {
             ) : null}
           </div>
 
-          {property?.oldListingPrice &&
-            property?.oldListingPrice > property?.listingPrice && (
-              <div className="inline-flex items-center gap-1.5 bg-[#E9F0FA] text-[#1F4E8B] text-sm font-medium px-3 py-1.5 rounded-full mt-3">
-                <TrendingDown className="w-4 h-4" />
-                <span>
-                  Price Reduced{" "}
-                  <span className="">
-                    ~~
-                    {priceFormatter.format(
-                      property?.oldListingPrice - property?.listingPrice,
-                    )}{" "}
-                    ~~
-                  </span>
+          {priceDrop ? (
+            <div className="inline-flex items-center gap-1.5 bg-[#E9F0FA] text-[#1F4E8B] text-sm font-medium px-3 py-1.5 rounded-full mt-3">
+              <TrendingDown className="w-4 h-4" />
+              <span>
+                Price Reduced{" "}
+                <span className="font-semibold">
+                  {priceFormatter.format(priceDrop)}
+                </span>{" "}
+                <span className="text-primary-gray line-through">
+                  {priceFormatter.format(Number(property?.oldListingPrice))}
                 </span>
-              </div>
-            )}
+              </span>
+            </div>
+          ) : null}
         </div>
 
         {/* Divider */}

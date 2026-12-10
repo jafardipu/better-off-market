@@ -1,5 +1,6 @@
 "use client";
 import { useMemo } from "react";
+import { priceChangeFields } from "@/utils/priceDrop";
 import { PropertyListingFormValues } from "@/lib/validations/property-listing.schema";
 import { PropertyListingForm } from "./PropertyListingForm";
 import { ZodError } from "zod";
@@ -172,6 +173,17 @@ export default function PropertyListingContainer() {
         "data",
         JSON.stringify({
           ...rest,
+          // Lowering the price here must record the drop like the "Update
+          // Price" dialog does; without it the listing never showed as reduced.
+          ...(propertyId && data?.data
+            ? priceChangeFields(data.data.listingPrice, rest.listingPrice)
+            : {}),
+          // A blank age goes as null (JSON drops undefined), so clearing an
+          // age removes the saved one. 0 means "New".
+          roofAge: rest.roofAge ?? null,
+          heatingAge: rest.heatingAge ?? null,
+          coolingAge: rest.coolingAge ?? null,
+          waterHeatingAge: rest.waterHeatingAge ?? null,
           photos: existingPhotoUrls,
           photoOrder,
           documents: existingDocumentUrls,

@@ -1,6 +1,6 @@
 "use client";
 import { useFormContext } from "react-hook-form";
-import { TextField } from "../form-fields/TextField";
+import { AgeStepperField } from "../form-fields/AgeStepperField";
 import { SelectField } from "../form-fields/SelectField";
 import { TextareaField } from "../form-fields/TextareaField";
 import {
@@ -34,42 +34,30 @@ export function MajorComponentsSection() {
       <div className="space-y-5">
         <div className="grid gap-5 sm:grid-cols-4">
           <SelectField label="Roofing" name="roofMaterial" control={control} options={ROOF_OPTIONS} />
-          <TextField
-            label="Age"
-            type="number"
-            min={0}
-            placeholder="Years Old"
-            registration={register("roofAge")}
+          <AgeStepperField
+            name="roofAge"
+            control={control}
             error={errors.roofAge?.message}
           />
           <SelectField label="Heating System" name="heatingSystem" control={control} options={HEATING_OPTIONS} />
-          <TextField
-            label="Age"
-            type="number"
-            min={0}
-            placeholder="Years Old"
-            registration={register("heatingAge")}
+          <AgeStepperField
+            name="heatingAge"
+            control={control}
             error={errors.heatingAge?.message}
           />
         </div>
 
         <div className="grid gap-5 sm:grid-cols-4">
           <SelectField label="Cooling" name="cooling" control={control} options={COOLING_OPTIONS} />
-          <TextField
-            label="Age"
-            type="number"
-            min={0}
-            placeholder="Years Old"
-            registration={register("coolingAge")}
+          <AgeStepperField
+            name="coolingAge"
+            control={control}
             error={errors.coolingAge?.message}
           />
           <SelectField label="Water Heating" name="waterHeating" control={control} options={WATER_HEATING_OPTIONS} />
-          <TextField
-            label="Age"
-            type="number"
-            min={0}
-            placeholder="Years Old"
-            registration={register("waterHeatingAge")}
+          <AgeStepperField
+            name="waterHeatingAge"
+            control={control}
             error={errors.waterHeatingAge?.message}
           />
         </div>

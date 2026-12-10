@@ -97,11 +97,13 @@ export function PropertyInfo({ property }: PropertyInfoProps) {
       note: key === "lotSize" ? "Acres" : undefined,
     }));
 
+  // 0 is "New" (no "years old" after it); blank shows nothing.
   const ageNote = (age: unknown) => {
     if (age === null || age === undefined || age === "") return undefined;
     const years = Number(age);
-    if (!Number.isFinite(years)) return undefined;
-    return `${years} years old`;
+    if (!Number.isFinite(years) || years < 0) return undefined;
+    if (years === 0) return "New";
+    return `${years} ${years === 1 ? "year" : "years"} old`;
   };
 
   const components = [

@@ -1,3 +1,4 @@
+import { getPriceDrop } from "@/utils/priceDrop";
 import { formatListingAddress } from "@/utils/formatListingAddress";
 import { IPropertyResponse } from "@/types";
 import FavoriteIcon from "../favorite_icon/FavoriteIcon";
@@ -33,6 +34,9 @@ export function PropertyCard({
   isPropertyStatusVisible?: boolean;
   active?: boolean;
 }) {
+  // null unless the old price is above the current one (a later raise
+  // hides it).
+  const priceDrop = getPriceDrop(listingPrice, oldListingPrice);
   // Only keep entries whose value is truthy (drops undefined, null, 0, "", NaN)
   const propertySpecs = handlePropertiesSpecifications(
     propertyType,
@@ -64,7 +68,7 @@ export function PropertyCard({
           <div className="bg-[#1F4E8B] text-white px-2.5 py-1 rounded-full text-xs font-semibold">
             {moment(approvedDate || createdAt).fromNow()}
           </div>
-          {oldListingPrice && (
+          {priceDrop ? (
             <div
               className={cn(
                 " bg-[#147430] text-white px-2.5 py-1 rounded-full text-xs font-semibold",
@@ -72,12 +76,10 @@ export function PropertyCard({
             >
               ↓{" "}
               <span className="ml-0.5">
-                {priceFormatter.format(
-                  Number(oldListingPrice) - Number(listingPrice),
-                )}
+                {priceFormatter.format(priceDrop)}
               </span>
             </div>
-          )}
+          ) : null}
         </div>
 
         {/* Property Type Badge */}
@@ -112,9 +114,9 @@ export function PropertyCard({
           <p className="xl:text-xl text-lg font-bold text-[#1F4E8B] flex items-center flex-wrap gap-x-2">
             <span> {priceFormatter.format(listingPrice)} </span>
 
-            {oldListingPrice ? (
+            {priceDrop ? (
               <span className="text-lg text-primary-gray font-medium ml-2  line-through ">
-                {priceFormatter.format(oldListingPrice)}
+                {priceFormatter.format(Number(oldListingPrice))}
               </span>
             ) : null}
 

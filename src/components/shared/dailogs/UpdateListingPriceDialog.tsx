@@ -30,6 +30,7 @@ import { errorModification } from "@/lib/errors/errorModification";
 import { toast } from "sonner";
 import { LoaderIcon } from "@/icons";
 import { revalidateProperties } from "@/lib/actions/revalidate";
+import { priceChangeFields } from "@/utils/priceDrop";
 
 const updatePriceSchema = z.object({
   newPrice: z.coerce
@@ -68,8 +69,9 @@ export function UpdateListingPriceDialog({
       await updateProperty({
         id,
         formData: {
-          oldListingPrice: currentPrice,
           listingPrice: values.newPrice,
+          // A raise used to save the current price as "old" too.
+          ...priceChangeFields(currentPrice, values.newPrice),
         },
       }).unwrap();
       onOpenChange(false);
