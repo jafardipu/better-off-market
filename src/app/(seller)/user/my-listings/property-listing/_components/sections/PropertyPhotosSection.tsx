@@ -12,6 +12,8 @@ import {
 import { toast } from "sonner";
 import { GoogleDriveImportButton } from "./GoogleDriveImportButton";
 import { isDrivePickerConfigured } from "@/lib/google/drivePicker";
+import { isDriveLinkImportConfigured } from "@/lib/google/driveLink";
+import { GoogleDriveLinkImport } from "./GoogleDriveLinkImport";
 
 const MIN_PHOTOS = MIN_LISTING_PHOTOS;
 const MAX_PHOTOS = MAX_LISTING_PHOTOS;
@@ -184,8 +186,8 @@ export function PropertyPhotosSection() {
                   // drops a link, not the photo file.
                   if (e.dataTransfer.types.includes("text/uri-list")) {
                     toast.error("That's a link, not a photo file.", {
-                      description: isDrivePickerConfigured
-                        ? "To add photos from Google Drive, use the “Import from Google Drive” button."
+                      description: isDriveLinkImportConfigured
+                        ? "To add photos from Google Drive, paste the folder's link in the Google Drive box below."
                         : "Download the photos to your computer first, then drag them here.",
                     });
                   }
@@ -219,15 +221,30 @@ export function PropertyPhotosSection() {
                 />
               </label>
 
-              {isDrivePickerConfigured && (
-                <div className="mt-3 flex flex-col items-center gap-2">
-                  <span className="text-xs text-[#737686]">
+              {(isDriveLinkImportConfigured || isDrivePickerConfigured) && (
+                <div className="mt-4 flex flex-col items-center gap-2">
+                  <span className="text-sm font-medium text-[#434655]">
                     Photos in Google Drive?
                   </span>
-                  <GoogleDriveImportButton
-                    room={Math.max(0, MAX_PHOTOS - files.length)}
-                    onFiles={addFiles}
-                  />
+                  {/* Paste a shared link: no Google sign-in needed. */}
+                  {isDriveLinkImportConfigured && (
+                    <GoogleDriveLinkImport
+                      room={Math.max(0, MAX_PHOTOS - files.length)}
+                      onFiles={addFiles}
+                    />
+                  )}
+                  {/* Or pick from their own Drive (signs in with Google). */}
+                  {isDrivePickerConfigured && (
+                    <>
+                      {isDriveLinkImportConfigured && (
+                        <span className="text-xs text-[#737686]">or</span>
+                      )}
+                      <GoogleDriveImportButton
+                        room={Math.max(0, MAX_PHOTOS - files.length)}
+                        onFiles={addFiles}
+                      />
+                    </>
+                  )}
                 </div>
               )}
 

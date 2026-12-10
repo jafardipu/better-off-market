@@ -30,19 +30,47 @@ function isCityStateZipPart(
   return false;
 }
 
+/** `text` without `word` at its end (whole words, any case), or null. */
+function withoutTrailing(text: string, word?: string | null) {
+  const w = norm(word);
+  if (!w) return null;
+  const t = text.trimEnd();
+  if (t.length <= w.length || t.toLowerCase().slice(-w.length - 1) !== ` ${w}`)
+    return null;
+  return t.slice(0, -w.length - 1).trimEnd();
+}
+
 /**
  * The street part only. Some listings were saved with the whole address typed
- * into the street field ("123 Cedar Gate Dr, Cincinnati, OH 45249"), which
- * showed the city, state and ZIP twice. Drops every comma-separated piece
- * after the first that is the city, state, ZIP or country; keeps others, so
- * "123 Main St, Apt 4" stays whole.
+ * into the street field, which showed the city, state and ZIP twice:
+ *   "2901 Flemming Rd, Middletown, OH 45042"
+ *   "9227 Cedar Gate Dr Loveland, OH 45140"   (no comma before the city)
+ *   "9227 Cedar Gate Dr Loveland OH 45140"    (no commas at all)
+ * Drops every comma-separated piece after the first that is the city, state,
+ * ZIP or country, then the listing's own ZIP, state and city from the end of
+ * the street. The city is only cut when a state or ZIP was found too, so a
+ * street that ends in the city's name ("10 Loveland") stays. Other pieces stay,
+ * so "123 Main St, Apt 4" is kept whole.
  */
 export function cleanStreetAddress(
   streetAddress?: string | null,
   parts: Partial<AddressParts> = {},
 ) {
   const [first = "", ...rest] = (streetAddress ?? "").split(",");
-  return [first, ...rest.filter((piece) => !isCityStateZipPart(piece, parts))]
+  const kept = rest.filter((piece) => !isCityStateZipPart(piece, parts));
+  let street = first.trim();
+  let pasted = kept.length < rest.filter((p) => p.trim()).length;
+
+  const noZip = withoutTrailing(street, parts.zipCode);
+  if (noZip) [street, pasted] = [noZip, true];
+  if (pasted) {
+    const noState = withoutTrailing(street, parts.state);
+    if (noState) street = noState;
+    const noCity = withoutTrailing(street, parts.city);
+    if (noCity) street = noCity;
+  }
+
+  return [street, ...kept]
     .map((piece) => piece.trim())
     .filter(Boolean)
     .join(", ");
@@ -53,8 +81,11 @@ export function streetHasCityStateZip(
   streetAddress?: string | null,
   parts: Partial<AddressParts> = {},
 ) {
-  const [, ...rest] = (streetAddress ?? "").split(",");
-  return rest.some((piece) => piece.trim() && isCityStateZipPart(piece, parts));
+  const squash = (s: string) => s.replace(/[\s,]+/g, "").toLowerCase();
+  return (
+    squash(cleanStreetAddress(streetAddress, parts)) !==
+    squash(streetAddress ?? "")
+  );
 }
 
 /**

@@ -5,6 +5,7 @@ import { Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import {
+  type DrivePhoto,
   downloadDrivePhoto,
   isDrivePickerConfigured,
   isHeic,
@@ -12,7 +13,7 @@ import {
   preloadDrivePicker,
 } from "@/lib/google/drivePicker";
 
-function GoogleDriveLogo() {
+export function GoogleDriveLogo() {
   return (
     <svg viewBox="0 0 87.3 78" className="size-5" aria-hidden>
       <path d="m6.6 66.85 3.85 6.65c.8 1.4 1.95 2.5 3.3 3.3l13.75-23.8h-27.5c0 1.55.4 3.1 1.2 4.5z" fill="#0066da" />
@@ -50,6 +51,63 @@ async function downloadAll<T, R>(
   return results;
 }
 
+/**
+ * Downloads the chosen Drive photos into the normal upload, showing progress
+ * and a summary (HEIC photos skipped, failed downloads, extra notes) in the
+ * toast `toastId`. Shared by the picker button and the paste-a-link box.
+ */
+export async function importDrivePhotos<P extends DrivePhoto>({
+  photos,
+  download,
+  onFiles,
+  toastId,
+  notes = [],
+}: {
+  photos: P[];
+  download: (photo: P) => Promise<File>;
+  onFiles: (files: File[]) => void;
+  toastId: string | number;
+  notes?: string[];
+}) {
+  const heic = photos.filter(isHeic);
+  const usable = photos.filter((p) => !isHeic(p));
+
+  toast.loading(`Importing 0 of ${usable.length} photos…`, { id: toastId });
+  const results = await downloadAll(usable, download, (done) =>
+    toast.loading(`Importing ${done} of ${usable.length} photos…`, {
+      id: toastId,
+    }),
+  );
+
+  const files = results.flatMap((r) =>
+    r.status === "fulfilled" ? [r.value] : [],
+  );
+  const failed = results.length - files.length;
+  if (files.length) onFiles(files);
+
+  const problems: string[] = [...notes];
+  if (heic.length)
+    problems.push(
+      `${heic.length} HEIC photo${heic.length > 1 ? "s" : ""} (iPhone format) can't be shown on the website. Save ${heic.length > 1 ? "them" : "it"} as JPG and upload again.`,
+    );
+  if (failed)
+    problems.push(
+      `${failed} photo${failed > 1 ? "s" : ""} couldn't be downloaded. Please try again.`,
+    );
+
+  const added = `Added ${files.length} photo${files.length === 1 ? "" : "s"} from Google Drive.`;
+  if (problems.length) {
+    toast.warning(files.length ? added : "No photos were added.", {
+      id: toastId,
+      description: problems.join(" "),
+      duration: 10000,
+    });
+  } else {
+    toast.success(added, { id: toastId });
+  }
+  return files.length;
+}
+
 export function GoogleDriveImportButton({
   room,
   onFiles,
@@ -84,48 +142,12 @@ export function GoogleDriveImportButton({
         return;
       }
 
-      const heic = photos.filter(isHeic);
-      const usable = photos.filter((p) => !isHeic(p));
-
-      toast.loading(`Importing 0 of ${usable.length} photos…`, { id: toastId });
-      const results = await downloadAll(
-        usable,
-        (photo) => downloadDrivePhoto(photo, token),
-        (done) =>
-          toast.loading(`Importing ${done} of ${usable.length} photos…`, {
-            id: toastId,
-          }),
-      );
-
-      const files = results.flatMap((r) =>
-        r.status === "fulfilled" ? [r.value] : [],
-      );
-      const failed = results.length - files.length;
-      if (files.length) onFiles(files);
-
-      const problems: string[] = [];
-      if (heic.length)
-        problems.push(
-          `${heic.length} HEIC photo${heic.length > 1 ? "s" : ""} (iPhone format) can't be shown on the website. Save ${heic.length > 1 ? "them" : "it"} as JPG and upload again.`,
-        );
-      if (failed)
-        problems.push(
-          `${failed} photo${failed > 1 ? "s" : ""} couldn't be downloaded. Please try again.`,
-        );
-
-      if (problems.length) {
-        toast.warning(
-          files.length
-            ? `Added ${files.length} photo${files.length > 1 ? "s" : ""} from Google Drive.`
-            : "No photos were added.",
-          { id: toastId, description: problems.join(" "), duration: 10000 },
-        );
-      } else {
-        toast.success(
-          `Added ${files.length} photo${files.length > 1 ? "s" : ""} from Google Drive.`,
-          { id: toastId },
-        );
-      }
+      await importDrivePhotos({
+        photos,
+        download: (photo) => downloadDrivePhoto(photo, token),
+        onFiles,
+        toastId,
+      });
     } catch (error) {
       toast.error(
         error instanceof Error ? error.message : "Google Drive import failed.",
@@ -145,7 +167,7 @@ export function GoogleDriveImportButton({
       className="py-5 px-5 gap-2 bg-white"
     >
       {busy ? <Loader2 className="size-5 animate-spin" /> : <GoogleDriveLogo />}
-      Import from Google Drive
+      Choose from my Google Drive
     </Button>
   );
 }
