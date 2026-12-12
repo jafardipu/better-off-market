@@ -11,7 +11,6 @@ import LocationSearch from "@/components/utils/location-search";
 
 export const metadata = {
   title: "Home",
-  description: "This the official website of Better Off Market",
 };
 
 export default function Home() {

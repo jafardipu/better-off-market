@@ -3,7 +3,6 @@ import TermContainer from "./_components/TermContainer";
 
 export const metadata = {
   title: "Terms & Conditions",
-  description: "This the official website of Better Off Market",
 };
 
 export default function TermsConditionsPage() {

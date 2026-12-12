@@ -23,16 +23,18 @@ export const metadata: Metadata = {
   // Makes the share image URL absolute; previews need a full URL.
   metadataBase: new URL(envConfig.siteUrl),
   title: {
-    default: "Better Off Market",
-    template: "%s | Better Off Market",
+    default: "BetterOffMarket",
+    template: "%s | BetterOffMarket",
   },
-  description: "This the official website of Better Off Market",
+  // Also the plain description: Google search, Slack, LinkedIn and some
+  // Android messaging apps show it as the preview sentence.
+  description: SHARE_DESCRIPTION,
   // Link previews (iMessage, WhatsApp, Facebook, Slack…). The image comes
   // from app/opengraph-image.jpg and app/twitter-image.jpg (1200×630).
   // Pages that set their own openGraph (property details) replace this.
   openGraph: {
     type: "website",
-    siteName: "Better Off Market",
+    siteName: "BetterOffMarket",
     title: SHARE_TITLE,
     description: SHARE_DESCRIPTION,
     locale: "en_US",

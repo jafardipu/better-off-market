@@ -6,7 +6,7 @@ export default function PriceDropsSection() {
   const sectionTitleData = {
     title: "Price Drops",
     description:
-      "The most sought-after listings moving fast in today's market.",
+      "Just reduced. See what's newly within reach.",
     isBtn: true,
     btnLink: "/properties-list",
   };

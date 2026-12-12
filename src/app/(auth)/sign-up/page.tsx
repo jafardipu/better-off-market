@@ -3,7 +3,7 @@ import SignupForm from "./_components/SignUpForm";
 
 export const metadata = {
   title: "Sign Up",
-  description: "Sign Up to Better Off Market",
+  description: "Sign Up to BetterOffMarket",
 };
 
 export default function page() {

@@ -48,7 +48,7 @@ export default function PropertyImages({
             {/* Mobile-only Share (desktop share sits on image 3) */}
             <div className="lg:hidden">
               <Share
-                title="Better Off Market listing"
+                title="BetterOffMarket listing"
                 link={pathName}
                 image={propertyImages?.[0]}
                 listingLabel={address || propertyType}
@@ -99,7 +99,7 @@ export default function PropertyImages({
             {/* Desktop Share button */}
             <div className="hidden lg:block">
               <Share
-                title="Better Off Market listing"
+                title="BetterOffMarket listing"
                 link={pathName}
                 image={propertyImages?.[0]}
                 listingLabel={address || propertyType}

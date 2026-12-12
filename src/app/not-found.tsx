@@ -8,7 +8,7 @@ export default function NotFound() {
       <section className="w-full max-w-xl rounded-3xl border border-slate-200 bg-white px-6 py-12 text-center shadow-xl shadow-slate-900/5 sm:px-12">
         <Image
           src="/logo_blue.png"
-          alt="Better Off Market"
+          alt="BetterOffMarket"
           width={240}
           height={80}
           className="mx-auto mb-10 h-auto w-48"

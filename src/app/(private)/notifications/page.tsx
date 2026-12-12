@@ -4,7 +4,6 @@ import Container from "@/components/shared/container/Container";
 
 export const metadata = {
   title: "Notifications",
-  description: "This the official website of Better Off Market",
 };
 
 export default function NotificationPage() {

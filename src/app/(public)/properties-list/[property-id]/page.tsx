@@ -39,7 +39,7 @@ export async function generateMetadata({
   if (!property?.data) {
     return {
       title: "Property Not Found",
-      description: "This property could not be found on Better Off Market.",
+      description: "This property could not be found on BetterOffMarket.",
     };
   }
 
@@ -50,8 +50,8 @@ export async function generateMetadata({
   const metaDescription =
     marketingDescription?.slice(0, 160) ||
     (listingPrice
-      ? `${metaTitle} — $${Number(listingPrice).toLocaleString("en-US")} on Better Off Market`
-      : `${metaTitle} on Better Off Market`);
+      ? `${metaTitle} — $${Number(listingPrice).toLocaleString("en-US")} on BetterOffMarket`
+      : `${metaTitle} on BetterOffMarket`);
 
   return {
     title: metaTitle,

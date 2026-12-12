@@ -4,7 +4,6 @@ import Navbar from "@/components/shared/navbar/Navbar";
 
 export const metadata = {
   title: "Message",
-  description: "This the official website of Better Off Market",
 };
 
 export default function MessagePage() {

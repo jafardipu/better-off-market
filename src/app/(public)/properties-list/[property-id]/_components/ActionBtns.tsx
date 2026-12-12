@@ -94,7 +94,7 @@ export function ActionBtns({
         <div className="flex-1">
           {/* Share This Listing button */}
           <Share
-            title="Better Off Market listing"
+            title="BetterOffMarket listing"
             link={pathName}
             image={image}
             listingLabel={listingLabel}

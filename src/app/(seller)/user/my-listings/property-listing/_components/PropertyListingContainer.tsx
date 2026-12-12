@@ -1,5 +1,6 @@
 "use client";
 import { useMemo } from "react";
+import { componentAge } from "@/utils/componentAge";
 import { priceChangeFields } from "@/utils/priceDrop";
 import { PropertyListingFormValues } from "@/lib/validations/property-listing.schema";
 import { PropertyListingForm } from "./PropertyListingForm";
@@ -56,13 +57,14 @@ const mapPropertyToFormValues = (
   utilities: property?.utilities ?? undefined,
   specifications: withLotSizeFromUnit(property?.specifications ?? {}),
   roofMaterial: property?.roofMaterial ?? undefined,
-  roofAge: property?.roofAge ?? undefined,
+  // An old 0 (saved for a blank age) opens blank, not "New"; saving clears it.
+  roofAge: componentAge(property?.roofAge, property?.createdAt),
   heatingSystem: property?.heatingSystem ?? undefined,
-  heatingAge: property?.heatingAge ?? undefined,
+  heatingAge: componentAge(property?.heatingAge, property?.createdAt),
   cooling: property?.cooling ?? undefined,
-  coolingAge: property?.coolingAge ?? undefined,
+  coolingAge: componentAge(property?.coolingAge, property?.createdAt),
   waterHeating: property?.waterHeating ?? undefined,
-  waterHeatingAge: property?.waterHeatingAge ?? undefined,
+  waterHeatingAge: componentAge(property?.waterHeatingAge, property?.createdAt),
   water: property?.water ?? undefined,
   sewer: property?.sewer ?? undefined,
   foundation: property?.foundation ?? undefined,

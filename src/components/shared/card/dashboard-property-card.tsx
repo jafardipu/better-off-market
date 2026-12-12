@@ -157,7 +157,7 @@ export default function DashboardPropertyCard({
             {/* Right Icons */}
             <div className="ml-auto flex items-center gap-2">
               <Share
-                title="Better Off Market listing"
+                title="BetterOffMarket listing"
                 link={`/properties-list/${id}`}
                 image={image}
                 listingLabel={location || type}

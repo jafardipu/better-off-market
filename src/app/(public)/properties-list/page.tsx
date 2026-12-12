@@ -8,7 +8,7 @@ export type SearchParams = Promise<{
 
 export const metadata = {
   title: "Properties",
-  description: "Find your all offed properties on Better Off Market.",
+  description: "Browse off-market properties on BetterOffMarket.",
 };
 
 export default async function PropertiesPage({

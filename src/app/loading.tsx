@@ -14,7 +14,7 @@ export default function Loading() {
         />
         <Image
           src="/logo_blue.png"
-          alt="Better Off Market"
+          alt="BetterOffMarket"
           width={240}
           height={80}
           priority

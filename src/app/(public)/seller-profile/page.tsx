@@ -5,7 +5,6 @@ import SellerListingAndReviewsContainer from "./_components/SellerListingAndRevi
 
 export const metadata = {
   title: "Seller Profile",
-  description: "This the official website of Better Off Market",
 };
 
 export default function SellerProfile() {

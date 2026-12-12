@@ -4,7 +4,6 @@ import { Suspense } from "react";
 
 export const metadata = {
   title: "Verify OTP",
-  description: "This the official website of Better Off Market",
 };
 
 export default function page() {

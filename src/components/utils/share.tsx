@@ -59,7 +59,7 @@ const DEFAULT_MESSAGE =
 
 export default function Share({
   className,
-  title = "Better Off Market listing",
+  title = "BetterOffMarket listing",
   link,
   children,
   image,

@@ -1,4 +1,5 @@
 import { PropertySpecificationsIcon } from "@/icons";
+import { componentAgeLabel } from "@/utils/componentAge";
 import { HomeIcon, ClosingPreferencesIcon, MajorComponentsIcon } from "@/icons";
 import { IPropertyResponse } from "@/types";
 import { ClipboardList } from "lucide-react";
@@ -97,14 +98,8 @@ export function PropertyInfo({ property }: PropertyInfoProps) {
       note: key === "lotSize" ? "Acres" : undefined,
     }));
 
-  // 0 is "New" (no "years old" after it); blank shows nothing.
-  const ageNote = (age: unknown) => {
-    if (age === null || age === undefined || age === "") return undefined;
-    const years = Number(age);
-    if (!Number.isFinite(years) || years < 0) return undefined;
-    if (years === 0) return "New";
-    return `${years} ${years === 1 ? "year" : "years"} old`;
-  };
+  // "New", "n years old", or nothing (blank, or an old 0 saved for blank).
+  const ageNote = (age: unknown) => componentAgeLabel(age, property?.createdAt);
 
   const components = [
     {

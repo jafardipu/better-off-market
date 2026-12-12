@@ -4,7 +4,6 @@ import { SearchParams } from "../properties-list/page";
 
 export const metadata = {
   title: "Properties Map",
-  description: "This the official website of Better Off Market",
 };
 
 export default async function page({

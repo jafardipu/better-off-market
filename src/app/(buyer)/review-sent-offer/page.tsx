@@ -4,7 +4,7 @@ import Container from "@/components/shared/container/Container";
 
 export const metadata = {
   title: "Review Sent Offer",
-  description: "All sent offers on Better Off Market.",
+  description: "All sent offers on BetterOffMarket.",
 };
 
 export default function ReviewSentOffer() {

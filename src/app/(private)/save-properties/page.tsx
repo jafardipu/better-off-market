@@ -4,7 +4,6 @@ import SavePropertyContainer from "./_components/SavePropertyContainer";
 
 export const metadata = {
   title: "Save Properties",
-  description: "This the official website of Better Off Market",
 };
 
 export default function SavePropertiesPage() {
