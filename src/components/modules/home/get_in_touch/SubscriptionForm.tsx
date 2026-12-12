@@ -1,16 +1,20 @@
 "use client";
-import { useState } from "react";
+import Link from "next/link";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { SubscriptionFormData, subscriptionFormSchema } from "./schemas";
 
-import { Loader2, Check, AlertCircle } from "lucide-react";
+import { Loader2 } from "lucide-react";
 import { CountySelector } from "@/components/shared/county_selector/CountySelector";
 import { PropertyTypeSelector } from "@/components/shared/property_selector/PropertyTypeSelector";
 import { useCreateGetInTouchMutation } from "@/redux/api/getInTouchApi";
 import { toast } from "sonner";
 import { errorModification } from "@/lib/errors/errorModification";
 import { useAppSelector } from "@/redux/hooks";
+import { formatUsPhoneInput, toE164UsPhone } from "@/utils/usPhone";
+
+const inputClass =
+  "w-full px-5 py-2.5 rounded-full bg-white text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-primary-color";
 
 export default function SubscriptionForm() {
   const [createGetInTouch, { isLoading }] = useCreateGetInTouchMutation();
@@ -27,26 +31,36 @@ export default function SubscriptionForm() {
     setValue,
     reset,
   } = useForm<SubscriptionFormData>({
-    resolver: zodResolver(subscriptionFormSchema as any),
+    resolver: zodResolver(subscriptionFormSchema),
     defaultValues: {
       email: defaultEmail,
+      phone: "",
       counties: [],
       propertyTypes: [],
     },
   });
+  // Shows "(513) 555-1234" while typing.
+  const phoneField = register("phone");
 
   const counties = watch("counties");
   const propertyType = watch("propertyTypes") as string[] | undefined;
 
-  const onSubmit = async (data: SubscriptionFormData) => {
+  const onSubmit = async ({ phone, ...data }: SubscriptionFormData) => {
+    // The phone is optional: send it (as +15135551234) only when entered.
+    const e164 = toE164UsPhone(phone);
     try {
-      await createGetInTouch(data).unwrap();
+      await createGetInTouch({
+        ...data,
+        ...(e164 ? { phone: e164 } : {}),
+      }).unwrap();
       toast.success("You're subscribed!", {
-        description:
-          "We've emailed you a confirmation with a link to change your preferences anytime.",
+        description: e164
+          ? `We've emailed you a confirmation with a link to change your preferences anytime. New matches will also be texted to ${phone}.`
+          : "We've emailed you a confirmation with a link to change your preferences anytime.",
       });
       reset({
         email: defaultEmail,
+        phone: "",
         counties: [],
         propertyTypes: [],
       });
@@ -100,22 +114,54 @@ export default function SubscriptionForm() {
           </div>
         </div>
 
-        {/* Email */}
-        <div>
+        {/* Email, with the optional text-alert number to its right */}
+        <div className="grid md:grid-cols-2 gap-2">
           <div>
-            <label className="block text-sm font-medium mb-2 text-blue-100 uppercase">
+            <label
+              htmlFor="subscribe-email"
+              className="block text-sm font-medium mb-2 text-blue-100 uppercase"
+            >
               Email
             </label>
             <input
+              id="subscribe-email"
               type="email"
               autoComplete="email"
               placeholder="you@email.com"
               {...register("email")}
-              className="w-full  px-5 py-2.5 rounded-full bg-white text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-primary-color"
+              className={inputClass}
             />
             {errors.email && (
               <p className="text-red-300 text-sm mt-1">
                 {errors.email.message}
+              </p>
+            )}
+          </div>
+
+          <div>
+            <label
+              htmlFor="subscribe-phone"
+              className="block text-sm font-medium mb-2 text-blue-100 uppercase"
+            >
+              Text <span className="normal-case">(Optional)</span>
+            </label>
+            <input
+              id="subscribe-phone"
+              type="tel"
+              inputMode="tel"
+              autoComplete="tel"
+              placeholder="(000) 000-0000"
+              maxLength={20}
+              {...phoneField}
+              onChange={(e) => {
+                e.target.value = formatUsPhoneInput(e.target.value);
+                phoneField.onChange(e);
+              }}
+              className={inputClass}
+            />
+            {errors.phone && (
+              <p className="text-red-300 text-sm mt-1">
+                {errors.phone.message}
               </p>
             )}
           </div>
@@ -135,6 +181,23 @@ export default function SubscriptionForm() {
             "Subscribe"
           )}
         </button>
+        {/* Text-alert consent. Carriers require this wording next to the
+            phone box before they approve the SMS sender (A2P 10DLC). */}
+        <p className="text-xs text-blue-100 leading-relaxed">
+          By entering a phone number, you agree to get automated text alerts
+          from BetterOffMarket about new listings that match your preferences.
+          Message frequency varies. Msg &amp; data rates may apply. Reply STOP
+          to cancel, HELP for help. Consent is not a condition of purchase. See
+          our{" "}
+          <Link href="/privacy-policy" className="underline hover:text-white">
+            Privacy Policy
+          </Link>{" "}
+          and{" "}
+          <Link href="/terms-conditions" className="underline hover:text-white">
+            Terms
+          </Link>
+          .
+        </p>
         <p className="text-xs text-blue-100 text-center">
           Already subscribed? Use the &ldquo;Manage preferences&rdquo; link in
           your confirmation email to change or cancel your alerts.

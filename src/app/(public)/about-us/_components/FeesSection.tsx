@@ -17,19 +17,19 @@ const fadeUp = (delay = 0) => ({
 const plans = [
   {
     icon: Home,
-    audience: "For Sellers",
+    audience: "Listing",
     price: "100% Free",
     description:
-      "There are no listing fees, membership fees, or transaction fees charged to sellers. From creating a listing to completing a sale, sellers can use BetterOffMarket completely free of charge.",
+      "There are no listing fees, membership fees, or transaction fees charged to users who list properties or investment opportunities. From creating a listing to completing a sale, listing on BetterOffMarket is completely free.",
     points: ["No listing fees", "No membership fees", "No transaction fees"],
     highlighted: false,
   },
   {
     icon: KeyRound,
-    audience: "For Buyers",
+    audience: "Purchasing",
     price: "2% Buyer Platform Fee",
     description:
-      "A 2% Buyer Platform Fee applies to qualifying purchases resulting from an introduction through BetterOffMarket. The fee is calculated on the total purchase price and is paid by the buyer at closing, only when the transaction successfully closes.",
+      "A 2% Buyer Platform Fee applies to qualifying purchases resulting from an introduction through BetterOffMarket. The fee is calculated on the total purchase price and paid at closing, only when the transaction successfully closes. It is included as a separate line item on the settlement statement and disbursed to BetterOffMarket by the title company at closing.",
     points: [
       "Paid only when the transaction successfully closes",
       "Included as a separate line item on the settlement statement",
@@ -54,13 +54,13 @@ export default function FeesSection() {
             A straightforward platform. No upfront costs. No surprises.
           </p>
           <p className="mt-4 text-base leading-relaxed text-primary-gray sm:text-lg">
-            BetterOffMarket is free to join and use. Buyers and sellers can
-            browse properties, create listings, connect with other users, and
-            submit offers without membership fees or upfront costs.
+            BetterOffMarket is free to join and use. Users can browse
+            properties, create listings, connect with others, and submit offers
+            without membership fees or upfront costs.
           </p>
         </motion.div>
 
-        {/* Seller / buyer cards */}
+        {/* Listing / purchasing cards */}
         <div className="mt-10 grid grid-cols-1 gap-6 sm:mt-12 md:grid-cols-2 lg:gap-8">
           {plans.map((plan, index) => {
             const Icon = plan.icon;
@@ -149,10 +149,10 @@ export default function FeesSection() {
         >
           <p className="text-base leading-relaxed text-primary-gray sm:text-lg">
             <span className="font-semibold text-primary-black">
-              No seller fees. No membership fees. No upfront costs.
+              No listing fees. No membership fees. No upfront costs.
             </span>{" "}
-            Just a straightforward way to discover opportunities and connect
-            with buyers and sellers.
+            A streamlined marketplace to discover opportunities, build
+            connections, and negotiate terms.
           </p>
           <p className="mt-4 text-sm text-primary-gray sm:text-base">
             For additional details, please review our{" "}

@@ -63,7 +63,7 @@ export default function MissionSection() {
               At BetterOffMarket, our mission is to make real estate opportunities easier to discover, share, and pursue. We believe the best opportunities aren't always found through traditional channels, and the right connections can make all the difference.
             </p>
             <p>
-              By bringing buyers, sellers, wholesalers, and investors together in one centralized marketplace, BetterOffMarket streamlines how people connect, communicate, and negotiate—from discovering properties to exchanging offers.
+              By bringing wholesalers and investors together in one centralized marketplace, BetterOffMarket streamlines how people connect, communicate, and negotiate—from discovering properties to exchanging offers.
             </p>
             <p>
               We're starting with <span className="font-medium"> 18 counties across Southwest Ohio and Northern Kentucky </span>, with a vision to make off-market real estate more accessible to everyone.

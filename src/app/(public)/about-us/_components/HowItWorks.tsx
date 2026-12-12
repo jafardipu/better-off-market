@@ -9,7 +9,7 @@ export default function HowItWorks() {
       number: 1,
       title: "Discover & List",
       description:
-        "Explore off-market opportunities or showcase your property to a network of motivated buyers, sellers, and investors.",
+        "Explore off-market opportunities or showcase your property to a network of motivated buyers and investors.",
     },
     {
       number: 2,

@@ -3,6 +3,9 @@ import { baseApi } from "./baseApi";
 export interface ISubscription {
   email: string;
   firstName?: string;
+  // Text alerts, E.164 ("+15135551234"). Sent only when the subscriber
+  // entered one; null in a PATCH removes it.
+  phone?: string | null;
   counties: string[];
   propertyTypes: string[];
 }
@@ -11,7 +14,7 @@ const getInTouchApi = baseApi.injectEndpoints({
   endpoints: (builder) => ({
     // Subscribe. The backend updates the existing subscription when the
     // email is already subscribed, then sends the confirmation email.
-    createGetInTouch: builder.mutation({
+    createGetInTouch: builder.mutation<unknown, ISubscription>({
       query: (data) => ({
         url: "/get-in-touch",
         method: "POST",

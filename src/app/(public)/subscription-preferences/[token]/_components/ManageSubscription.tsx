@@ -30,9 +30,12 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
+import { formatUsPhoneInput, toE164UsPhone } from "@/utils/usPhone";
 
 const labelClass =
   "block text-sm font-semibold mb-2 text-[#1F2937] uppercase tracking-wider";
+const inputClass =
+  "w-full rounded-full border border-[#E0E3E5] bg-white px-5 py-2.5 text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-primary-color";
 
 function StatusCard({
   icon,
@@ -65,20 +68,24 @@ export default function ManageSubscription({ token }: { token: string }) {
   const subscription = data?.data;
 
   const {
+    register,
     handleSubmit,
-    formState: { errors, isDirty },
+    formState: { errors, isDirty, defaultValues },
     watch,
     setValue,
     reset,
   } = useForm<SubscriptionPreferencesData>({
     resolver: zodResolver(subscriptionPreferencesSchema),
-    defaultValues: { counties: [], propertyTypes: [] },
+    defaultValues: { phone: "", counties: [], propertyTypes: [] },
   });
+  // Shows "(513) 555-1234" while typing.
+  const phoneField = register("phone");
 
   // Fill the form once the saved preferences arrive.
   useEffect(() => {
     if (!subscription) return;
     reset({
+      phone: formatUsPhoneInput(subscription.phone ?? ""),
       counties: subscription.counties ?? [],
       propertyTypes: subscription.propertyTypes ?? [],
     });
@@ -88,8 +95,17 @@ export default function ManageSubscription({ token }: { token: string }) {
   const propertyTypes = watch("propertyTypes");
 
   const onSubmit = async (values: SubscriptionPreferencesData) => {
+    const { phone, ...preferences } = values;
+    // Send the phone only when it changed since the last load or save:
+    // "+15135551234", or null to stop text alerts.
+    const nextPhone = toE164UsPhone(phone) ?? null;
+    const phoneChanged =
+      nextPhone !== (toE164UsPhone(defaultValues?.phone) ?? null);
     try {
-      await updateSubscription({ token, data: values }).unwrap();
+      await updateSubscription({
+        token,
+        data: { ...preferences, ...(phoneChanged ? { phone: nextPhone } : {}) },
+      }).unwrap();
       reset(values);
       toast.success("Your preferences are saved.");
     } catch (error) {
@@ -169,6 +185,37 @@ export default function ManageSubscription({ token }: { token: string }) {
       </div>
 
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
+        <div>
+          <label htmlFor="manage-phone" className={labelClass}>
+            Text <span className="normal-case">(Optional)</span>
+          </label>
+          <input
+            id="manage-phone"
+            type="tel"
+            inputMode="tel"
+            autoComplete="tel"
+            placeholder="(000) 000-0000"
+            maxLength={20}
+            {...phoneField}
+            onChange={(e) => {
+              e.target.value = formatUsPhoneInput(e.target.value);
+              phoneField.onChange(e);
+            }}
+            className={inputClass}
+          />
+          {errors.phone ? (
+            <p className="text-red-500 text-sm mt-1">{errors.phone.message}</p>
+          ) : (
+            <p className="text-xs text-primary-gray mt-2 leading-relaxed">
+              Clear this box to stop text alerts. By entering a phone number,
+              you agree to get automated text alerts from BetterOffMarket about
+              new listings that match your preferences. Message frequency
+              varies. Msg &amp; data rates may apply. Reply STOP to cancel, HELP
+              for help.
+            </p>
+          )}
+        </div>
+
         <div>
           <label className={labelClass}>Counties</label>
           <CountySelector

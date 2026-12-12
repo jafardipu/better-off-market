@@ -33,8 +33,8 @@ export default function Footer() {
                   className="max-w-29.75 object-cover"
                 />
                 <p className="text-primary-gray mt-4 transition-colors sm:text-base text-sm">
-                  Streamlining the way buyers and sellers connect, communicate,
-                  and negotiate off-market.
+                  Streamlining the way real estate opportunities are
+                  discovered, shared, and negotiated off-market.
                 </p>
               </div>
             </div>
