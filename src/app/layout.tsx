@@ -7,6 +7,7 @@ import "react-pagination-bar/dist/index.css";
 import NextTopLoader from "nextjs-toploader";
 import { Toaster } from "sonner";
 import { envConfig } from "@/config";
+import PageViewTracker from "@/lib/analytics/PageViewTracker";
 
 const plusJakartaSans = Plus_Jakarta_Sans({
   display: "swap",
@@ -57,6 +58,7 @@ export default function RootLayout({
       className={`${plusJakartaSans.className} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
+        <PageViewTracker />
         {/* <nav>
           <Navbar />
         </nav> */}

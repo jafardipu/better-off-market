@@ -84,6 +84,9 @@ Response types are `IApiResponse<T>` (`{ data, meta }`, for paginated lists) and
   - `FirebaseProvider` registers `public/firebase-messaging-sw.js` for push notifications. While the app is open, it turns incoming messages into toasts and invalidates the `Notifications` tag. When a user is logged in, it saves the device's FCM push token to their profile.
   - `SocketProvider` (`src/context/SocketContextApi.tsx`) opens a socket.io connection only when an auth token exists. Components access it with `useSocket()`.
 
+### Website visit counts
+`PageViewTracker` (`src/lib/analytics/`, mounted in the root layout) sends `POST /page-views` `{ page }` each time a page is opened; the admin dashboard's Analytics tab shows the counts. Query-string changes (filters, paging) don't count. It sends a page key, never the URL, because some paths hold private tokens. The backend accepts only the keys in `PageKey`, so add a new key there first; unlisted pages count as `other`. A localhost site pointed at the live API isn't counted. This is separate from a listing's own `totalViews` (`/properties/increase-views/:id`).
+
 ### Offers and messaging
 - **Contracts and e-signing are disabled for now (attorney advice). Old code is commented out, not deleted**, and marked `OLD FLOW (contracts / e-signing)`. New code is marked `NEW FLOW`. Follow the same convention when touching this flow.
   - `/sign-agreement-contact` and `/agreement/[offerId]` return 404, with the old page kept in comments.
