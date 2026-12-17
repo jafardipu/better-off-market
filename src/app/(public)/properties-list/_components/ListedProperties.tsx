@@ -1,5 +1,7 @@
+import { redirect } from "next/navigation";
 import { tagTypes } from "@/redux/tagTypes";
 import { apiGet } from "@/lib/api/fetcher";
+import { buildQueryString } from "@/lib/api/buildQueryString";
 import { IPropertyResponse } from "@/types";
 import { IApiResponse } from "@/types/api-response";
 import Empty from "@/components/ui/empty-data";
@@ -11,21 +13,34 @@ export type SearchParams = {
   [key: string]: string | string[] | number | undefined;
 };
 
+const PAGE_SIZE = 9;
+
 export default async function ListedProperties({
   searchParams,
 }: {
   searchParams: SearchParams;
 }) {
+  const page = Math.max(1, Math.floor(Number(searchParams?.page)) || 1);
   const result = await apiGet<IApiResponse<IPropertyResponse[]>>(
     "/properties/web-content",
     {
-      params: { ...searchParams, limit: 9 },
+      params: { ...searchParams, page, limit: PAGE_SIZE },
       tags: [tagTypes.property],
     },
   );
 
   const properties = result?.data || [];
   const metaData = result?.meta;
+
+  // Past the last page (an old link, or listings were removed since): go to the
+  // last page that can have listings instead of showing an empty grid. Always a
+  // lower page, so it can't loop even if the API's total is too high.
+  if (metaData?.total && !properties.length && page > 1) {
+    const lastPage = Math.ceil(metaData.total / PAGE_SIZE);
+    redirect(
+      `/properties-list${buildQueryString({ ...searchParams, page: Math.min(page - 1, lastPage) })}`,
+    );
+  }
 
   return (
     <div>
@@ -42,8 +57,8 @@ export default async function ListedProperties({
           </div>
           <PaginationSection
             total={result?.meta?.total as number}
-            current={searchParams?.page ? Number(searchParams?.page) : 1}
-            pageSize={9}
+            current={page}
+            pageSize={PAGE_SIZE}
           />
         </>
       ) : null}

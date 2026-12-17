@@ -141,67 +141,46 @@ export default function FilterOptions({
 
   // ---- DESKTOP handlers: every change commits immediately to the URL ----
 
-  const applyToUrl = (updated: FilterState) => {
+  // Never call updateParams inside a setFilters(prev => ...) updater: React may
+  // run the updater while rendering, and a navigation started there can change
+  // the URL but leave the old list and count on screen. The ref holds the
+  // newest filters, so two changes in one event don't overwrite each other.
+  const latestFilters = useRef(filters);
+  const applyFilters = (changes: Partial<FilterState>) => {
+    const updated = { ...latestFilters.current, ...changes };
+    latestFilters.current = updated;
+    setFilters(updated);
     updateParams(buildParamsPayload(updated));
   };
 
-  const desktopTogglePropertyType = (type: string) => {
-    setFilters((prev) => {
-      const updated =
+  const toggle = (list: string[], value: string) =>
+    list.includes(value)
+      ? list.filter((item) => item !== value)
+      : [...list, value];
+
+  const desktopTogglePropertyType = (type: string) =>
+    applyFilters({
+      propertyTypes:
         type === "Any Type"
-          ? { ...prev, propertyTypes: [] }
-          : (() => {
-              const exists = prev.propertyTypes.includes(type);
-              const next = exists
-                ? prev.propertyTypes.filter((t) => t !== type)
-                : [...prev.propertyTypes, type];
-              return { ...prev, propertyTypes: next };
-            })();
-      applyToUrl(updated);
-      return updated;
+          ? []
+          : toggle(latestFilters.current.propertyTypes, type),
     });
-  };
 
-  const desktopToggleStatus = (status: string) => {
-    setFilters((prev) => {
-      const exists = prev.status.includes(status);
-      const updated = {
-        ...prev,
-        status: exists
-          ? prev.status.filter((s) => s !== status)
-          : [...prev.status, status],
-      };
-      applyToUrl(updated);
-      return updated;
-    });
-  };
+  const desktopToggleStatus = (status: string) =>
+    applyFilters({ status: toggle(latestFilters.current.status, status) });
 
-  const desktopCountiesChange = (counties: string[]) => {
-    setFilters((prev) => {
-      const updated = { ...prev, counties };
-      applyToUrl(updated);
-      return updated;
-    });
-  };
+  const desktopCountiesChange = (counties: string[]) =>
+    applyFilters({ counties });
 
-  // Called by PriceRangeField only after its internal 500ms debounce
-  // settles (or immediately on outside-click flush) — no debouncing
-  // needed here, it's already handled inside the field itself.
-  const desktopPriceChange = (
-    field: "minPrice" | "maxPrice",
-    value: string,
-  ) => {
-    setFilters((prev) => {
-      const updated = { ...prev, [field]: value };
-      applyToUrl(updated);
-      return updated;
-    });
-  };
+  // Called by PriceRangeField only after its internal debounce settles (or
+  // immediately on outside-click flush) — no debouncing needed here, it's
+  // already handled inside the field itself.
+  const desktopPriceChange = (field: "minPrice" | "maxPrice", value: string) =>
+    applyFilters({ [field]: value });
 
   const clearFilters = () => {
-    setFilters(EMPTY_FILTERS);
     setDraftFilters(EMPTY_FILTERS);
-    updateParams(buildParamsPayload(EMPTY_FILTERS));
+    applyFilters(EMPTY_FILTERS);
   };
 
   // ---- MOBILE (draft) handlers: only touch local draft state ----
@@ -241,8 +220,7 @@ export default function FilterOptions({
   };
 
   const handleApplyFilters = () => {
-    setFilters(draftFilters);
-    updateParams(buildParamsPayload(draftFilters));
+    applyFilters(draftFilters);
     setSheetOpen(false);
   };
 

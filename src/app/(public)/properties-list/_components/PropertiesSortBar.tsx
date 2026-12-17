@@ -60,7 +60,7 @@ export function PropertiesSortBar({
       )}
     >
       <p className="lg:text-2xl md:text-xl text-lg font-semibold text-primary-black">
-        Showing {total} properties
+        Showing {total} {total === 1 ? "property" : "properties"}
       </p>
 
       <div className="relative flex items-center gap-2" ref={dropdownRef}>
